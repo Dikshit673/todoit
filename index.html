@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>todo-app</title>
+    <meta
+      name="description"
+      content="A simple todo app built with React and TypeScript"
+    />
+
+    <!-- Anti-flash: apply stored theme before first paint -->
+    <script>
+      (function () {
+        var VALID = ['light', 'dark', 'rose', 'ocean'];
+        var DARK = ['dark', 'ocean'];
+        var stored;
+        try { stored = localStorage.getItem('app-theme'); } catch (e) {}
+        var theme =
+          VALID.indexOf(stored) !== -1
+            ? stored
+            : window.matchMedia('(prefers-color-scheme: dark)').matches
+            ? 'dark'
+            : 'light';
+        document.documentElement.setAttribute('data-theme', theme);
+        if (DARK.indexOf(theme) !== -1) {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script>
+
+    <!-- Open Graph (Facebook, LinkedIn, WhatsApp) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Todo App" />
+    <meta
+      property="og:description"
+      content="A simple todo app built with React and TypeScript"
+    />
+    <meta property="og:url" content="https://example.com/" />
+    <meta property="og:image" content="/vite.svg" />
+    <meta property="og:site_name" content="Your Website" />
+
+    <!-- Twitter / X Cards -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Todo App" />
+    <meta
+      name="twitter:description"
+      content="A simple todo app built with React and TypeScript"
+    />
+    <meta name="twitter:image" content="/vite.svg" />
+    <meta name="twitter:url" content="https://example.com/" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
