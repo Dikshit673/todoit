@@ -27,7 +27,7 @@ import { NavUser } from './NavUser';
 import { NavUserLists } from './NavUserLists';
 
 const UserSidebar = ({ ...props }: React.ComponentProps<typeof Sidebar>) => {
-  const { user, searchQuery, setSearchQuery } = useTodo();
+  const { user, searchQuery, setSearchQuery, setActiveView } = useTodo();
   const navigate = useNavigate();
   const { pathname } = useLocation();
 
@@ -40,7 +40,13 @@ const UserSidebar = ({ ...props }: React.ComponentProps<typeof Sidebar>) => {
               size='md'
               tooltip='To Do'
               render={
-                <Link to='/dashboard'>
+                <Link
+                  to='/dashboard'
+                  onClick={() => {
+                    setActiveView({ type: 'system', id: 'home' });
+                    if (searchQuery) setSearchQuery('');
+                  }}
+                >
                   <div className='flex size-8 shrink-0 items-center justify-center rounded-lg'>
                     <AppBrandIcon className='mx-auto size-6' />
                   </div>

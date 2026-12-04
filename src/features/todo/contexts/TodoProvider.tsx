@@ -6,6 +6,8 @@ import type {
   ActiveView,
   SortOption,
   SystemFolderId,
+  TaskStatus,
+  TaskViewMode,
   TodoItem,
   TodoList,
   UserProfile,
@@ -63,6 +65,7 @@ function createInitialTasks(): TodoItem[] {
       id: 'task-1',
       title: 'Pay utilities bill by Friday 6pm',
       completed: false,
+      status: 'in_progress',
       isImportant: true,
       isToday: true,
       listId: null,
@@ -83,6 +86,7 @@ function createInitialTasks(): TodoItem[] {
       id: 'task-2',
       title: 'Review weekly project roadmap',
       completed: false,
+      status: 'in_progress',
       isImportant: false,
       isToday: true,
       listId: null,
@@ -96,6 +100,7 @@ function createInitialTasks(): TodoItem[] {
       id: 'task-3',
       title: 'Create your first custom task list',
       completed: false,
+      status: 'todo',
       isImportant: false,
       isToday: false,
       listId: 'list-getting-started',
@@ -109,6 +114,7 @@ function createInitialTasks(): TodoItem[] {
       id: 'task-4',
       title: 'Try starring an important task',
       completed: true,
+      status: 'done',
       isImportant: true,
       isToday: false,
       listId: 'list-getting-started',
@@ -122,6 +128,7 @@ function createInitialTasks(): TodoItem[] {
       id: 'task-5',
       title: 'Coffee beans & oat milk',
       completed: false,
+      status: 'todo',
       isImportant: false,
       isToday: false,
       listId: 'list-groceries',
@@ -167,18 +174,12 @@ function matchesSystemFolder(
   folderId: SystemFolderId
 ): boolean {
   switch (folderId) {
-    case 'today':
-      return task.isToday;
-    case 'important':
-      return task.isImportant;
-    case 'planned':
-      return Boolean(task.dueDate);
-    case 'all':
+    case 'home':
       return true;
-    case 'completed':
-      return task.completed;
     case 'tasks':
-      return task.listId === null;
+      return true;
+    case 'schedule':
+      return Boolean(task.dueDate) || task.isToday;
   }
 }
 
@@ -190,11 +191,12 @@ export function TodoProvider({ children }: { children: React.ReactNode }) {
   const [lists, setLists] = useState<TodoList[]>(initial.lists);
   const [activeView, setActiveView] = useState<ActiveView>({
     type: 'system',
-    id: 'today',
+    id: 'home',
   });
+  const [taskViewMode, setTaskViewMode] = useState<TaskViewMode>('board');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
-  const [sortBy, setSortBy] = useState<SortOption>('created');
+  const [sortBy, setSortBy] = useState<SortOption>('important');
   const [showCompleted, setShowCompleted] = useState(true);
 
   useEffect(() => {
@@ -235,9 +237,7 @@ export function TodoProvider({ children }: { children: React.ReactNode }) {
 
   const getSystemFolderCount = useCallback(
     (id: SystemFolderId) => {
-      if (id === 'completed') {
-        return tasks.filter((task) => task.completed).length;
-      }
+      if (id === 'home') return 0;
       return tasks.filter(
         (task) => !task.completed && matchesSystemFolder(task, id)
       ).length;
@@ -286,20 +286,20 @@ export function TodoProvider({ children }: { children: React.ReactNode }) {
       const trimmed = title.trim();
       if (!trimmed) return;
 
-      const defaultToday =
-        activeView.type === 'system' && activeView.id === 'today';
-      const defaultImportant =
-        activeView.type === 'system' && activeView.id === 'important';
+      const defaultToday = false;
+      const defaultImportant = false;
       const defaultDueDate =
-        activeView.type === 'system' && activeView.id === 'planned'
+        activeView.type === 'system' && activeView.id === 'schedule'
           ? offsetDateIso(0)
           : null;
       const defaultListId = activeView.type === 'list' ? activeView.id : null;
+      const status: TaskStatus = overrides?.status ?? 'todo';
 
       const newTask: TodoItem = {
         id: createId('task'),
         title: trimmed,
-        completed: false,
+        completed: status === 'done',
+        status,
         isImportant: overrides?.isImportant ?? defaultImportant,
         isToday: overrides?.isToday ?? defaultToday,
         listId:
@@ -326,10 +326,26 @@ export function TodoProvider({ children }: { children: React.ReactNode }) {
     []
   );
 
+  const moveTaskStatus = useCallback((id: string, status: TaskStatus) => {
+    setTasks((prev) =>
+      prev.map((task) =>
+        task.id === id
+          ? { ...task, status, completed: status === 'done' }
+          : task
+      )
+    );
+  }, []);
+
   const toggleTaskComplete = useCallback((id: string) => {
     setTasks((prev) =>
       prev.map((task) =>
-        task.id === id ? { ...task, completed: !task.completed } : task
+        task.id === id
+          ? {
+              ...task,
+              completed: !task.completed,
+              status: !task.completed ? 'done' : 'todo',
+            }
+          : task
       )
     );
   }, []);
@@ -422,7 +438,7 @@ export function TodoProvider({ children }: { children: React.ReactNode }) {
     setTasks((prev) => prev.filter((task) => task.listId !== id));
     setActiveView((current) =>
       current.type === 'list' && current.id === id
-        ? { type: 'system', id: 'today' }
+        ? { type: 'system', id: 'tasks' }
         : current
     );
   }, []);
@@ -434,6 +450,8 @@ export function TodoProvider({ children }: { children: React.ReactNode }) {
       lists,
       activeView,
       setActiveView,
+      taskViewMode,
+      setTaskViewMode,
       searchQuery,
       setSearchQuery,
       selectedTaskId,
@@ -449,6 +467,7 @@ export function TodoProvider({ children }: { children: React.ReactNode }) {
       getListName,
       addTask,
       updateTask,
+      moveTaskStatus,
       toggleTaskComplete,
       toggleTaskImportant,
       deleteTask,
@@ -464,6 +483,7 @@ export function TodoProvider({ children }: { children: React.ReactNode }) {
       tasks,
       lists,
       activeView,
+      taskViewMode,
       searchQuery,
       selectedTaskId,
       selectedTask,
@@ -475,6 +495,7 @@ export function TodoProvider({ children }: { children: React.ReactNode }) {
       getListName,
       addTask,
       updateTask,
+      moveTaskStatus,
       toggleTaskComplete,
       toggleTaskImportant,
       deleteTask,

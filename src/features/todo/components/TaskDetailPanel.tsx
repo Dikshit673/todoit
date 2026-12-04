@@ -1,18 +1,44 @@
 import { cn } from 'cn';
-import { Calendar, Plus, Repeat, Star, Sun, Trash2, X } from 'lucide-react';
+import {
+  Calendar as CalendarIcon,
+  Plus,
+  Repeat,
+  Star,
+  Sun,
+  Trash2,
+  X,
+} from 'lucide-react';
 import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
+import { Calendar } from '@/components/ui/calendar';
 import { Card } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
 import { Textarea } from '@/components/ui/textarea';
 
 import { useTodo } from '../contexts/todo-context';
-import type { RepeatFrequency, TodoItem } from '../todo.type';
-import { formatDueDateLabel, getOffsetIsoDate } from '../todo.util';
+import type { RepeatFrequency, TaskStatus, TodoItem } from '../todo.type';
+import {
+  formatDueDateLabel,
+  getOffsetIsoDate,
+  getTaskStatus,
+  parseIsoDate,
+  toIsoDate,
+} from '../todo.util';
+
+const STATUS_OPTIONS: { value: TaskStatus; label: string }[] = [
+  { value: 'todo', label: 'To Do' },
+  { value: 'in_progress', label: 'In Progress' },
+  { value: 'done', label: 'Done' },
+];
 
 const REPEAT_OPTIONS: { value: RepeatFrequency; label: string }[] = [
   { value: 'none', label: 'None' },
@@ -32,6 +58,7 @@ export function TaskDetailPanel({
 }) {
   const {
     updateTask,
+    moveTaskStatus,
     toggleTaskComplete,
     toggleTaskImportant,
     deleteTask,
@@ -41,6 +68,7 @@ export function TaskDetailPanel({
   } = useTodo();
 
   const [stepTitle, setStepTitle] = useState('');
+  const [calendarOpen, setCalendarOpen] = useState(false);
 
   const handleAddStep = (e: React.FormEvent) => {
     e.preventDefault();
@@ -56,6 +84,7 @@ export function TaskDetailPanel({
   });
 
   const dueInfo = task.dueDate ? formatDueDateLabel(task.dueDate) : null;
+  const currentStatus = getTaskStatus(task);
 
   return (
     <div className='grid h-full grid-cols-1 grid-rows-[auto_minmax(0,1fr)_auto]'>
@@ -161,6 +190,22 @@ export function TaskDetailPanel({
             </form>
           </Card>
 
+          {/* Status selector */}
+          <div className='bg-muted/40 grid grid-cols-3 gap-1 rounded-lg border p-1'>
+            {STATUS_OPTIONS.map((opt) => (
+              <Button
+                key={opt.value}
+                type='button'
+                size='xs'
+                variant={currentStatus === opt.value ? 'secondary' : 'ghost'}
+                onClick={() => moveTaskStatus(task.id, opt.value)}
+                className='h-7 text-xs'
+              >
+                {opt.label}
+              </Button>
+            ))}
+          </div>
+
           {/* Add to Today */}
           <Button
             type='button'
@@ -177,7 +222,7 @@ export function TaskDetailPanel({
             <div className='space-y-2'>
               <div className='flex items-center justify-between text-xs font-medium'>
                 <span className='text-muted-foreground flex items-center gap-1.5'>
-                  <Calendar className='size-3.5' />
+                  <CalendarIcon className='size-3.5' />
                   {dueInfo ? `Due ${dueInfo.label}` : 'Due date'}
                 </span>
                 {task.dueDate && (
@@ -224,17 +269,49 @@ export function TaskDetailPanel({
                 </Button>
               </div>
 
-              <Input
-                type='date'
-                value={task.dueDate ?? ''}
-                onChange={(e) =>
-                  updateTask(task.id, {
-                    dueDate: e.target.value ? e.target.value : null,
-                  })
-                }
-                aria-label='Pick due date'
-                className='h-8 text-xs'
-              />
+              <DropdownMenu open={calendarOpen} onOpenChange={setCalendarOpen}>
+                <DropdownMenuTrigger
+                  render={
+                    <Button
+                      type='button'
+                      variant='outline'
+                      size='sm'
+                      aria-label='Pick due date'
+                      className={cn(
+                        'w-full justify-start gap-2 text-xs font-normal',
+                        !task.dueDate && 'text-muted-foreground'
+                      )}
+                    >
+                      <CalendarIcon className='size-3.5' />
+                      {task.dueDate
+                        ? parseIsoDate(task.dueDate).toLocaleDateString(
+                            undefined,
+                            {
+                              weekday: 'short',
+                              month: 'short',
+                              day: 'numeric',
+                              year: 'numeric',
+                            }
+                          )
+                        : 'Pick a date'}
+                    </Button>
+                  }
+                />
+                <DropdownMenuContent align='start' className='w-auto p-0'>
+                  <Calendar
+                    mode='single'
+                    selected={
+                      task.dueDate ? parseIsoDate(task.dueDate) : undefined
+                    }
+                    onSelect={(date) => {
+                      updateTask(task.id, {
+                        dueDate: date ? toIsoDate(date) : null,
+                      });
+                      setCalendarOpen(false);
+                    }}
+                  />
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
 
             <Separator />
@@ -271,7 +348,7 @@ export function TaskDetailPanel({
               value={task.note}
               onChange={(e) => updateTask(task.id, { note: e.target.value })}
               rows={4}
-              className='min-h-24 resize-none border-0 bg-transparent p-0 shadow-none focus-visible:ring-0'
+              className='min-h-24 resize-none border-0 bg-transparent p-3 shadow-none focus-visible:ring-0'
               aria-label='Task note'
             />
           </Card>
