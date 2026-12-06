@@ -2,8 +2,8 @@ import { createFileRoute, Outlet, redirect } from '@tanstack/react-router';
 
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
-import { getSessionUser } from '@/features/auth/auth-storage';
 import { useAuth } from '@/features/auth/contexts/auth-context';
+import { getSessionUser } from '@/features/auth/utils/auth.util';
 import { TodoProvider } from '@/features/todo/contexts/TodoProvider';
 import UserSidebar from '@/layouts/user/sidebar';
 
