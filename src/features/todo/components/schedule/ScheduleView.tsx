@@ -23,25 +23,17 @@ import {
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 
-import { useTodo } from '../contexts/todo-context';
+import { useTodo } from '../../contexts/todo-context';
 import {
   formatDueDateLabel,
   getOffsetIsoDate,
   parseIsoDate,
   toIsoDate,
-} from '../todo.util';
-import { TaskRow } from './TaskRow';
+} from '../../utils/date.util';
+import { ScheduleSection } from './ScheduleSection';
 
 export function ScheduleView() {
-  const {
-    visibleTasks,
-    selectedTaskId,
-    setSelectedTaskId,
-    getListName,
-    addTask,
-    toggleTaskComplete,
-    toggleTaskImportant,
-  } = useTodo();
+  const { visibleTasks, addTask } = useTodo();
 
   const [newTitle, setNewTitle] = useState('');
   const [newDate, setNewDate] = useState(getOffsetIsoDate(0));
@@ -136,7 +128,12 @@ export function ScheduleView() {
               />
             </DropdownMenuContent>
           </DropdownMenu>
-          <Button type='submit' size='sm' className='sm:hidden' disabled={!newTitle.trim()}>
+          <Button
+            type='submit'
+            size='sm'
+            className='sm:hidden'
+            disabled={!newTitle.trim()}
+          >
             Add scheduled task
           </Button>
         </form>
@@ -159,85 +156,22 @@ export function ScheduleView() {
             </div>
           ) : (
             <>
-              {overdueTasks.length > 0 && (
-                <section className='space-y-2'>
-                  <div className='flex items-center gap-2'>
-                    <span className='bg-destructive h-3.5 w-1 rounded-full' />
-                    <h2 className='text-destructive text-sm font-semibold'>
-                      Overdue
-                    </h2>
-                    <Badge variant='secondary' className='h-5 px-1.5 text-xs tabular-nums'>
-                      {overdueTasks.length}
-                    </Badge>
-                  </div>
-                  <div className='space-y-1.5'>
-                    {overdueTasks.map((task) => (
-                      <TaskRow
-                        key={task.id}
-                        task={task}
-                        isSelected={selectedTaskId === task.id}
-                        showListBadge
-                        listName={getListName(task.listId)}
-                        onSelect={() => setSelectedTaskId(task.id)}
-                        onToggleComplete={() => toggleTaskComplete(task.id)}
-                        onToggleImportant={() => toggleTaskImportant(task.id)}
-                      />
-                    ))}
-                  </div>
-                </section>
-              )}
-
-              {todayTasks.length > 0 && (
-                <section className='space-y-2'>
-                  <div className='flex items-center gap-2'>
-                    <span className='h-3.5 w-1 rounded-full bg-sky-500' />
-                    <h2 className='text-sm font-semibold'>Today</h2>
-                    <Badge variant='secondary' className='h-5 px-1.5 text-xs tabular-nums'>
-                      {todayTasks.length}
-                    </Badge>
-                  </div>
-                  <div className='space-y-1.5'>
-                    {todayTasks.map((task) => (
-                      <TaskRow
-                        key={task.id}
-                        task={task}
-                        isSelected={selectedTaskId === task.id}
-                        showListBadge
-                        listName={getListName(task.listId)}
-                        onSelect={() => setSelectedTaskId(task.id)}
-                        onToggleComplete={() => toggleTaskComplete(task.id)}
-                        onToggleImportant={() => toggleTaskImportant(task.id)}
-                      />
-                    ))}
-                  </div>
-                </section>
-              )}
-
-              {upcomingTasks.length > 0 && (
-                <section className='space-y-2'>
-                  <div className='flex items-center gap-2'>
-                    <span className='h-3.5 w-1 rounded-full bg-amber-500' />
-                    <h2 className='text-sm font-semibold'>Upcoming</h2>
-                    <Badge variant='secondary' className='h-5 px-1.5 text-xs tabular-nums'>
-                      {upcomingTasks.length}
-                    </Badge>
-                  </div>
-                  <div className='space-y-1.5'>
-                    {upcomingTasks.map((task) => (
-                      <TaskRow
-                        key={task.id}
-                        task={task}
-                        isSelected={selectedTaskId === task.id}
-                        showListBadge
-                        listName={getListName(task.listId)}
-                        onSelect={() => setSelectedTaskId(task.id)}
-                        onToggleComplete={() => toggleTaskComplete(task.id)}
-                        onToggleImportant={() => toggleTaskImportant(task.id)}
-                      />
-                    ))}
-                  </div>
-                </section>
-              )}
+              <ScheduleSection
+                title='Overdue'
+                accentClass='bg-destructive'
+                titleClass='text-destructive'
+                tasks={overdueTasks}
+              />
+              <ScheduleSection
+                title='Today'
+                accentClass='bg-sky-500'
+                tasks={todayTasks}
+              />
+              <ScheduleSection
+                title='Upcoming'
+                accentClass='bg-amber-500'
+                tasks={upcomingTasks}
+              />
             </>
           )}
         </div>
