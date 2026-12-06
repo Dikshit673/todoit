@@ -34,8 +34,8 @@ export function HomeDashboard() {
         track='transparent'
         className='min-h-0 flex-1'
       >
-        <div className='mx-auto flex w-full max-w-7xl flex-col gap-6 p-4 md:p-6'>
-          <div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
+        <div className='@container mx-auto flex w-full max-w-7xl flex-col gap-6 p-4 @md:p-6'>
+          <div className='flex flex-col gap-3 @xl:flex-row @xl:items-center @xl:justify-between'>
             <div>
               <h1 className='text-2xl font-semibold tracking-tight'>
                 {getGreeting()}, {firstName}
@@ -45,7 +45,11 @@ export function HomeDashboard() {
               </p>
             </div>
             <div className='flex items-center gap-1.5 self-start rounded-lg border p-1'>
-              <Button size='sm' variant='secondary' className='h-7 px-2.5 text-xs'>
+              <Button
+                size='sm'
+                variant='secondary'
+                className='h-7 px-2.5 text-xs'
+              >
                 Overview
               </Button>
               <Button
@@ -74,7 +78,7 @@ export function HomeDashboard() {
 
           <DashboardKpiCards tasks={tasks} />
 
-          <div className='grid grid-cols-1 gap-4 lg:grid-cols-12'>
+          <div className='grid grid-cols-1 gap-4 @xl:grid-cols-2 @3xl:grid-cols-11 @4xl:grid-cols-12'>
             <DashboardMyTasksCard />
             <DashboardListsCard />
             <DashboardScheduleCard />

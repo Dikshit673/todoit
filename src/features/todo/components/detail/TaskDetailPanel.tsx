@@ -94,7 +94,7 @@ export function TaskDetailPanel({
               value={task.note}
               onChange={(e) => updateTask(task.id, { note: e.target.value })}
               rows={4}
-              className='min-h-24 resize-none border-0 bg-transparent p-0 shadow-none focus-visible:ring-0'
+              className='min-h-24 resize-none border-0 p-2.5 shadow-none focus-visible:ring-0'
               aria-label='Task note'
             />
           </Card>

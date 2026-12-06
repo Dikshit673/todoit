@@ -1,5 +1,5 @@
 import { cn } from 'cn';
-import { Plus, Star, X } from 'lucide-react';
+import { Check, Plus, Star, X } from 'lucide-react';
 import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -97,14 +97,37 @@ export function TaskStepsCard({ task }: { task: TodoItem }) {
         </div>
       )}
 
-      <form onSubmit={handleAddStep} className='flex items-center gap-2'>
-        <Plus className='text-muted-foreground ml-1 size-4 shrink-0' />
+      <form onSubmit={handleAddStep} className='flex items-center gap-1.5 px-1'>
+        <Plus className='text-muted-foreground size-4 shrink-0' />
         <Input
           placeholder='Add step'
           value={stepTitle}
           onChange={(e) => setStepTitle(e.target.value)}
-          className='focus-visible:border-input focus-visible:bg-background h-8 border-transparent bg-transparent px-1.5 text-sm shadow-none'
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') {
+              setStepTitle('');
+            }
+          }}
+          className='h-7 flex-1 text-sm'
+          aria-label='Add step'
         />
+        <button
+          type='submit'
+          disabled={!stepTitle.trim()}
+          className='text-muted-foreground hover:text-foreground disabled:opacity-40 p-1'
+          aria-label='Save step'
+        >
+          <Check className='size-3.5' />
+        </button>
+        <button
+          type='button'
+          disabled={!stepTitle}
+          onClick={() => setStepTitle('')}
+          className='text-muted-foreground hover:text-foreground disabled:opacity-40 p-1'
+          aria-label='Clear step'
+        >
+          <X className='size-3.5' />
+        </button>
       </form>
     </Card>
   );

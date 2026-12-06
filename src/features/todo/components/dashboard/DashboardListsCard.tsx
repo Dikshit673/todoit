@@ -15,7 +15,7 @@ export function DashboardListsCard() {
   const { lists, tasks, setActiveView } = useTodo();
 
   return (
-    <Card className='lg:col-span-3'>
+    <Card className='min-w-0 @3xl:col-span-3 @4xl:col-span-3'>
       <CardHeader className='border-b'>
         <CardTitle className='flex items-center gap-2'>
           <span>Lists</span>

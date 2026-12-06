@@ -50,7 +50,7 @@ export function DashboardMyTasksCard() {
   };
 
   return (
-    <Card className='lg:col-span-6'>
+    <Card className='min-w-0 @xl:col-span-2 @3xl:col-span-5 @4xl:col-span-6'>
       <CardHeader className='border-b'>
         <CardTitle className='flex items-center gap-2'>
           <span>My Tasks</span>
@@ -78,9 +78,7 @@ export function DashboardMyTasksCard() {
           </p>
         ) : (
           topTasks.map((task) => {
-            const due = task.dueDate
-              ? formatDueDateLabel(task.dueDate)
-              : null;
+            const due = task.dueDate ? formatDueDateLabel(task.dueDate) : null;
             return (
               <div
                 key={task.id}

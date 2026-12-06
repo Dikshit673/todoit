@@ -33,7 +33,7 @@ export function DashboardKpiCards({ tasks }: { tasks: TodoItem[] }) {
       : 0;
 
   return (
-    <div className='grid grid-cols-1 gap-4 sm:grid-cols-3'>
+    <div className='grid grid-cols-1 gap-4 @xl:grid-cols-3'>
       <Card>
         <CardHeader>
           <CardTitle className='flex items-center gap-2 text-sm'>
