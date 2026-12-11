@@ -1,0 +1,26 @@
+import { z } from 'zod';
+
+export const updateProfileSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(2, 'Name must be at least 2 characters long')
+    .max(100, 'Name exceeds 100 characters'),
+  email: z
+    .email('Enter a valid email address')
+    .trim()
+    .toLowerCase(),
+  avatar: z.string().trim().max(500, 'Avatar URL exceeds 500 characters').optional(),
+});
+
+export const changePasswordSchema = z.object({
+  currentPassword: z.string().min(1, 'Current password is required'),
+  newPassword: z
+    .string()
+    .trim()
+    .min(8, 'Password must be at least 8 characters long')
+    .max(50, 'Password exceeds 50 characters'),
+});
+
+export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;
+export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
