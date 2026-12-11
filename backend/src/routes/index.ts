@@ -1,6 +1,8 @@
 import { Router } from 'express';
 
 import { authRouter } from '@/modules/auth/auth.routes.js';
+import { listRouter } from '@/modules/lists/list.routes.js';
+import { taskRouter } from '@/modules/tasks/task.routes.js';
 import { userRouter } from '@/modules/user/user.routes.js';
 import { sendSuccess } from '@/utils/api-response.js';
 
@@ -12,5 +14,7 @@ apiRouter.get('/health', (_req, res) => {
 
 apiRouter.use('/auth', authRouter);
 apiRouter.use('/users', userRouter);
+apiRouter.use('/lists', listRouter);
+apiRouter.use('/tasks', taskRouter);
 
 export { apiRouter };
