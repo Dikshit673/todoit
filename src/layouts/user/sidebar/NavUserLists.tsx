@@ -189,10 +189,7 @@ export function NavUserLists() {
                     <DropdownMenu>
                       <DropdownMenuTrigger
                         render={
-                          <SidebarMenuAction
-                            showOnHover
-                            className='transition-opacity duration-100'
-                          >
+                          <SidebarMenuAction className='transition-opacity duration-100'>
                             <EllipsisVertical />
                             <span className='sr-only'>List options</span>
                           </SidebarMenuAction>
