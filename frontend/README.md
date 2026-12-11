@@ -1,63 +1,67 @@
-# To Do App (Frontend)
+# TodoIt Frontend
 
-A modern task management web application built with React, TypeScript, Vite, Tailwind CSS, and shadcn/ui. It provides a dashboard overview, Kanban board and list task views, scheduling, custom lists, and client-side authentication.
+The TodoIt frontend is a task management web app built with React and TypeScript. It includes a dashboard, task board and list views, scheduling, custom lists, and client-side demo account flows.
+
+> **Storage and authentication:** This frontend currently stores accounts, sessions, tasks, lists, and theme preferences in the browser's `localStorage`. Authentication is for demo purposes only; the frontend is not connected to the Express API in `../backend/` and should not be used to protect real accounts or data.
 
 ## Features
 
-- **Home Dashboard (`Overview`)**:
-  - Summary KPI cards for **Due Today**, **In Progress**, and **Completed** tasks.
-  - **My Tasks** card prioritized by importance with quick-add and completion toggles.
-  - **Lists** progress cards and an upcoming **Schedule** preview.
-- **Tasks Workspace (`Board` & `List` Views)**:
-  - **Board View**: Three-column Kanban board (**To Do**, **In Progress**, **Done**) with drag-and-drop status updates, horizontal scrolling across columns, vertical scrolling within each column, subtask progress bars, and inline `+ Add new` creation.
-  - **List View**: Focused task list with quick-add, Today/Important toggles, and a collapsible Completed section.
-  - **Filtering & Sorting**: Filter by All, Important, Due Today, or Scheduled tasks; sorted by **Importance** by default (with **Due date** and **Newest first** options).
-- **Schedule View**:
-  - Organizes scheduled tasks chronologically into **Overdue**, **Today**, and **Upcoming** sections with quick date-based task creation.
-- **Task Detail Panel**:
-  - Edit task title, status (**To Do** / **In Progress** / **Done**), subtasks (steps), due date, repeat frequency (`None`, `Daily`, `Weekly`, `Monthly`), notes, and importance.
-- **Sidebar & Custom Lists**:
-  - Collapsible **Lists** accordion to create, rename, and delete custom task lists, plus live task search across titles, notes, and list names.
-- **Authentication & Account**:
-  - Login, sign up, 4-step password reset flow (email → verification code → new password → done), and account profile/password management backed by `localStorage`.
+- **Dashboard:** At-a-glance counts for due-today, in-progress, and completed tasks, plus task, list-progress, and schedule cards.
+- **Task workspace:** Switch between a three-column To Do / In Progress / Done board and a list view. Move board tasks between statuses with drag and drop, or add tasks directly to a column.
+- **Task filters and sorting:** Filter by all tasks, important, due today, or scheduled; sort by importance, due date, or newest first.
+- **Schedule:** Review overdue, today, and upcoming tasks, and create tasks with a selected due date.
+- **Task details:** Edit status, importance, Today flag, due date, repeat frequency, notes, and task steps.
+- **Lists and search:** Create, rename, and delete custom lists. Search task titles, notes, and list names.
+- **Demo account flows:** Sign in, sign up, reset a password, and edit account details. The reset code is displayed in the app rather than emailed.
+- **Themes:** Light, dark, rose, and ocean.
 
-## Tech Stack
+## Demo account
 
-- **Framework**: React 19, TypeScript, Vite (with React Compiler)
-- **Routing & State**: TanStack Router, TanStack Form, TanStack Query
-- **UI & Styling**: Tailwind CSS v4, shadcn/ui, Base UI, Lucide React icons
-- **Validation**: Zod
+The app seeds a local demo account:
 
-## Getting Started
-
-```bash
-# Install dependencies
-pnpm install
-
-# Start development server
-pnpm dev
-
-# Type-check and build for production
-pnpm build
-
-# Preview production build
-pnpm preview
-
-# Run linter
-pnpm lint
+```text
+Email:    sachin@example.com
+Password: password123
 ```
 
-## Project Structure
+Demo account data is stored in this browser only.
+
+## Tech stack
+
+- React 19, TypeScript, Vite 8, and the React Compiler
+- TanStack Router and TanStack Form
+- Tailwind CSS 4, shadcn/ui, Base UI, and Lucide icons
+- Zod for form validation
+
+## Getting started
+
+From the repository root, install dependencies and start the frontend:
+
+```sh
+cd frontend
+pnpm install
+pnpm dev
+```
+
+Vite prints the development URL when the server starts (normally `http://localhost:5173`). The frontend can run without starting the backend.
+
+Available package scripts, run from `frontend/`:
+
+```sh
+pnpm build    # Type-check and create a production build
+pnpm preview  # Serve the production build locally
+```
+
+## Project structure
 
 ```text
 src/
-├── components/ui/        # Shared shadcn/ui primitives (Card, Sidebar, ScrollArea, etc.)
+├── app/          # App setup, router, styles, and devtools
+├── components/ui/# Shared UI primitives
 ├── features/
-│   ├── auth/             # Auth context, local storage, login/signup/forgot-password forms
-│   ├── theme/            # Light/dark theme provider
-│   └── todo/             # Todo context, HomeDashboard, TaskWorkspace, TaskBoardView, ScheduleView
-├── layouts/
-│   ├── guest/            # Guest header and layout
-│   └── user/sidebar/     # Authenticated sidebar (Home, Tasks, Schedule, Lists, User menu)
-└── routes/               # TanStack Router file-based routes (_guest, _user)
+│   ├── auth/     # Demo auth, account forms, and local storage
+│   ├── theme/    # Theme provider and theme persistence
+│   └── todo/     # Dashboard, tasks, schedule, lists, and task storage
+├── layouts/      # Guest and signed-in app layouts
+└── routes/       # TanStack Router file-based routes
 ```

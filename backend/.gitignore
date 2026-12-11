@@ -1,9 +1,6 @@
 node_modules
 skills-lock.json
 
-# Ignore Docker Compose files
-docker-compose.yml
-
 # Keep environment variables out of version control
 .env*
 
