@@ -8,7 +8,6 @@ import simpleImportSort from 'eslint-plugin-simple-import-sort';
 
 export default defineConfig([
   globalIgnores(['dist']),
-
   {
     files: ['**/*.{ts,tsx}'],
     extends: [
@@ -28,6 +27,8 @@ export default defineConfig([
       'simple-import-sort': simpleImportSort,
     },
     rules: {
+      'react-refresh/only-export-components': 'warn',
+
       'no-unused-vars': 'off',
       '@typescript-eslint/no-unused-vars': 'off',
 
@@ -38,7 +39,13 @@ export default defineConfig([
   {
     files: ['src/routes/**/*.{ts,tsx}'],
     rules: {
-      'react-refresh/only-export-components': 'off'
+      'react-refresh/only-export-components': 'off',
+    },
+  },
+  {
+    files: ['*/components/ui/**/*.{ts,tsx}'],
+    rules: {
+      'react-refresh/only-export-components': 'off',
     },
   },
 ]);

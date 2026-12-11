@@ -4,6 +4,8 @@ import type {
   ActiveView,
   SortOption,
   SystemFolderId,
+  TaskStatus,
+  TaskViewMode,
   TodoItem,
   TodoList,
   UserProfile,
@@ -15,6 +17,8 @@ export interface TodoContextValue {
   lists: TodoList[];
   activeView: ActiveView;
   setActiveView: (view: ActiveView) => void;
+  taskViewMode: TaskViewMode;
+  setTaskViewMode: (mode: TaskViewMode) => void;
   searchQuery: string;
   setSearchQuery: (query: string) => void;
   selectedTaskId: string | null;
@@ -31,10 +35,11 @@ export interface TodoContextValue {
   addTask: (
     title: string,
     overrides?: Partial<
-      Pick<TodoItem, 'isImportant' | 'isToday' | 'dueDate' | 'listId'>
+      Pick<TodoItem, 'isImportant' | 'isToday' | 'dueDate' | 'listId' | 'status'>
     >
   ) => void;
   updateTask: (id: string, patch: Partial<Omit<TodoItem, 'id'>>) => void;
+  moveTaskStatus: (id: string, status: TaskStatus) => void;
   toggleTaskComplete: (id: string) => void;
   toggleTaskImportant: (id: string) => void;
   deleteTask: (id: string) => void;

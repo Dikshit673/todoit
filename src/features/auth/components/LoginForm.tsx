@@ -22,7 +22,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
 
-import { DEMO_ACCOUNT } from '../auth-storage';
+import { DEMO_ACCOUNT } from '../utils/storage.util';
 import { useAuth } from '../contexts/auth-context';
 import { PasswordInput } from './ui/PasswordInput';
 

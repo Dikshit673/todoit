@@ -1,12 +1,4 @@
-import {
-  Calendar,
-  CircleCheck,
-  Home,
-  Infinity as InfinityIcon,
-  type LucideIcon,
-  Star,
-  Sun,
-} from 'lucide-react';
+import { Calendar, Home, ListTodo, type LucideIcon } from 'lucide-react';
 
 import type { SystemFolderId } from './todo.type';
 
@@ -17,10 +9,7 @@ export interface SystemFolderConfig {
 }
 
 export const SYSTEM_FOLDERS: SystemFolderConfig[] = [
-  { id: 'all', label: 'All', icon: InfinityIcon },
-  { id: 'today', label: 'Today', icon: Sun },
-  { id: 'important', label: 'Important', icon: Star },
-  { id: 'planned', label: 'Planned', icon: Calendar },
-  { id: 'completed', label: 'Completed', icon: CircleCheck },
-  { id: 'tasks', label: 'Tasks', icon: Home },
+  { id: 'home', label: 'Home', icon: Home },
+  { id: 'tasks', label: 'Tasks', icon: ListTodo },
+  { id: 'schedule', label: 'Schedule', icon: Calendar },
 ];

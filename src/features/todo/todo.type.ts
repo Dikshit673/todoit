@@ -1,10 +1,8 @@
-export type SystemFolderId =
-  | 'today'
-  | 'important'
-  | 'planned'
-  | 'all'
-  | 'completed'
-  | 'tasks';
+export type SystemFolderId = 'home' | 'tasks' | 'schedule';
+
+export type TaskStatus = 'todo' | 'in_progress' | 'done';
+
+export type TaskViewMode = 'board' | 'list';
 
 export type ActiveView =
   | { type: 'system'; id: SystemFolderId }
@@ -24,6 +22,7 @@ export interface TodoItem {
   id: string;
   title: string;
   completed: boolean;
+  status?: TaskStatus;
   isImportant: boolean;
   isToday: boolean;
   listId: string | null;

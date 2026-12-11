@@ -1,35 +1,63 @@
-# React + TypeScript + Vite
+# To Do App (Frontend)
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A modern task management web application built with React, TypeScript, Vite, Tailwind CSS, and shadcn/ui. It provides a dashboard overview, Kanban board and list task views, scheduling, custom lists, and client-side authentication.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Home Dashboard (`Overview`)**:
+  - Summary KPI cards for **Due Today**, **In Progress**, and **Completed** tasks.
+  - **My Tasks** card prioritized by importance with quick-add and completion toggles.
+  - **Lists** progress cards and an upcoming **Schedule** preview.
+- **Tasks Workspace (`Board` & `List` Views)**:
+  - **Board View**: Three-column Kanban board (**To Do**, **In Progress**, **Done**) with drag-and-drop status updates, horizontal scrolling across columns, vertical scrolling within each column, subtask progress bars, and inline `+ Add new` creation.
+  - **List View**: Focused task list with quick-add, Today/Important toggles, and a collapsible Completed section.
+  - **Filtering & Sorting**: Filter by All, Important, Due Today, or Scheduled tasks; sorted by **Importance** by default (with **Due date** and **Newest first** options).
+- **Schedule View**:
+  - Organizes scheduled tasks chronologically into **Overdue**, **Today**, and **Upcoming** sections with quick date-based task creation.
+- **Task Detail Panel**:
+  - Edit task title, status (**To Do** / **In Progress** / **Done**), subtasks (steps), due date, repeat frequency (`None`, `Daily`, `Weekly`, `Monthly`), notes, and importance.
+- **Sidebar & Custom Lists**:
+  - Collapsible **Lists** accordion to create, rename, and delete custom task lists, plus live task search across titles, notes, and list names.
+- **Authentication & Account**:
+  - Login, sign up, 4-step password reset flow (email → verification code → new password → done), and account profile/password management backed by `localStorage`.
 
-## React Compiler
+## Tech Stack
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
+- **Framework**: React 19, TypeScript, Vite (with React Compiler)
+- **Routing & State**: TanStack Router, TanStack Form, TanStack Query
+- **UI & Styling**: Tailwind CSS v4, shadcn/ui, Base UI, Lucide React icons
+- **Validation**: Zod
 
-Note: This will impact Vite dev & build performances.
-You can also try [the experimental native React Compiler support in plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md#rust-react-compiler) by using `compiler: true` in the plugin options instead of using the Babel plugin.
+## Getting Started
 
-## Expanding the Oxlint configuration
+```bash
+# Install dependencies
+pnpm install
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
+# Start development server
+pnpm dev
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+# Type-check and build for production
+pnpm build
+
+# Preview production build
+pnpm preview
+
+# Run linter
+pnpm lint
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## Project Structure
+
+```text
+src/
+├── components/ui/        # Shared shadcn/ui primitives (Card, Sidebar, ScrollArea, etc.)
+├── features/
+│   ├── auth/             # Auth context, local storage, login/signup/forgot-password forms
+│   ├── theme/            # Light/dark theme provider
+│   └── todo/             # Todo context, HomeDashboard, TaskWorkspace, TaskBoardView, ScheduleView
+├── layouts/
+│   ├── guest/            # Guest header and layout
+│   └── user/sidebar/     # Authenticated sidebar (Home, Tasks, Schedule, Lists, User menu)
+└── routes/               # TanStack Router file-based routes (_guest, _user)
+```

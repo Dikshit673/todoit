@@ -23,7 +23,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
 
-import { requestPasswordReset, resetPassword } from '../auth-storage';
+import { requestPasswordReset, resetPassword } from '../utils/account.util';
 import { PasswordInput } from './ui/PasswordInput';
 
 const requestSchema = z.object({

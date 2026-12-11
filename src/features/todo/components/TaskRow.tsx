@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 
 import type { TodoItem } from '../todo.type';
-import { formatDueDateLabel } from '../todo.util';
+import { formatDueDateLabel } from '../utils/date.util';
 
 interface TaskRowProps {
   task: TodoItem;

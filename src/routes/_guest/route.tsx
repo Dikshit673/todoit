@@ -1,7 +1,7 @@
 import { createFileRoute, Outlet, redirect } from '@tanstack/react-router';
 
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { getSessionUser } from '@/features/auth/auth-storage';
+import { getSessionUser } from '@/features/auth/utils/auth.util';
 import Header from '@/layouts/guest/header';
 
 export const Route = createFileRoute('/_guest')({
