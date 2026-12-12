@@ -203,7 +203,7 @@ function NavUserListItem({
       <SidebarMenuButton
         isActive={isActive}
         tooltip={name}
-        className='max-md:pr-14 md:group-hover/menu-item:pr-14 md:group-focus-within/menu-item:pr-14 md:group-has-[[aria-expanded=true]]/menu-item:pr-14'
+        className='group-hover/menu-item:pr-14 group-focus-within/menu-item:pr-14 group-has-[[aria-expanded=true]]/menu-item:pr-14'
         onClick={onSelect}
       >
         <Folder />
@@ -211,7 +211,7 @@ function NavUserListItem({
       </SidebarMenuButton>
 
       {count > 0 && (
-        <SidebarMenuBadge className='right-6 tabular-nums transition-[right] duration-100 md:right-1 md:group-hover/menu-item:right-6 md:group-focus-within/menu-item:right-6 md:group-has-[[aria-expanded=true]]/menu-item:right-6'>
+        <SidebarMenuBadge className='right-1 tabular-nums transition-[right] duration-100 group-hover/menu-item:right-6 group-focus-within/menu-item:right-6 group-has-[[aria-expanded=true]]/menu-item:right-6'>
           {count}
         </SidebarMenuBadge>
       )}
