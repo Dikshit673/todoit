@@ -11,8 +11,8 @@ import {
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
 
+import { useVerifyResetCodeMutation } from '../../api/auth-queries';
 import { verifyResetCodeSchema } from '../../model/schemas';
-import { verifyResetCode } from '../../utils/account.util';
 import { FormErrorAlert } from '../shared/FormErrorAlert';
 
 interface VerifyCodeStepProps {
@@ -30,6 +30,8 @@ export function VerifyCodeStep({
 }: VerifyCodeStepProps) {
   const [formError, setFormError] = useState<string | null>(null);
 
+  const verifyCodeMutation = useVerifyResetCodeMutation();
+
   const form = useForm({
     defaultValues: { code: '' },
     validators: { onSubmit: verifyResetCodeSchema },
@@ -37,7 +39,7 @@ export function VerifyCodeStep({
       setFormError(null);
       try {
         const code = value.code.trim();
-        await verifyResetCode(email, code);
+        await verifyCodeMutation.mutateAsync({ email, code });
         onVerified(code);
       } catch (error) {
         const message =

@@ -1,7 +1,16 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { useCallback, useEffect } from 'react';
 
 import { AUTH_UNAUTHORIZED_EVENT } from '@/lib/api-client';
 
+import { authKeys } from '../api/auth-keys';
+import {
+  useChangePasswordMutation,
+  useLoginMutation,
+  useMeQuery,
+  useSignupMutation,
+  useUpdateProfileMutation,
+} from '../api/auth-queries';
 import type {
   AuthUser,
   ChangePasswordInput,
@@ -9,74 +18,63 @@ import type {
   SignupInput,
   UpdateProfileInput,
 } from '../model/types';
-import { changeUserPassword, updateUserProfile } from '../utils/account.util';
-import {
-  getSessionUser,
-  loginWithCredentials,
-  logoutSession,
-  refreshSessionUser,
-  signupWithCredentials,
-} from '../utils/auth.util';
+import { logoutSession } from '../utils/auth.util';
 
 export function useAuthActions() {
-  const [user, setUser] = useState<AuthUser | null>(() => getSessionUser());
+  const queryClient = useQueryClient();
+  const { data: user = null } = useMeQuery();
+
+  const loginMutation = useLoginMutation();
+  const signupMutation = useSignupMutation();
+  const updateProfileMutation = useUpdateProfileMutation();
+  const changePasswordMutation = useChangePasswordMutation();
+
+  const clearSessionCache = useCallback(() => {
+    queryClient.clear();
+    queryClient.setQueryData<AuthUser | null>(authKeys.me(), null);
+  }, [queryClient]);
 
   useEffect(() => {
-    let active = true;
-
-    void refreshSessionUser().then((freshUser) => {
-      if (active) {
-        setUser(freshUser);
-      }
-    });
-
     const handleUnauthorized = () => {
       void logoutSession();
-      if (active) {
-        setUser(null);
-      }
+      clearSessionCache();
     };
 
     window.addEventListener(AUTH_UNAUTHORIZED_EVENT, handleUnauthorized);
     return () => {
-      active = false;
       window.removeEventListener(AUTH_UNAUTHORIZED_EVENT, handleUnauthorized);
     };
-  }, []);
+  }, [clearSessionCache]);
 
-  const login = useCallback(async (input: LoginInput) => {
-    const nextUser = await loginWithCredentials(input);
-    setUser(nextUser);
-    return nextUser;
-  }, []);
+  const login = useCallback(
+    (input: LoginInput) => loginMutation.mutateAsync(input),
+    [loginMutation]
+  );
 
-  const signup = useCallback(async (input: SignupInput) => {
-    const nextUser = await signupWithCredentials(input);
-    setUser(nextUser);
-    return nextUser;
-  }, []);
+  const signup = useCallback(
+    (input: SignupInput) => signupMutation.mutateAsync(input),
+    [signupMutation]
+  );
 
   const logout = useCallback(async () => {
     await logoutSession();
-    setUser(null);
-  }, []);
+    clearSessionCache();
+  }, [clearSessionCache]);
 
   const updateProfile = useCallback(
     async (input: UpdateProfileInput) => {
       if (!user) throw new Error('Not authenticated.');
-      const nextUser = await updateUserProfile(input);
-      setUser(nextUser);
-      return nextUser;
+      return updateProfileMutation.mutateAsync(input);
     },
-    [user]
+    [updateProfileMutation, user]
   );
 
   const changePassword = useCallback(
     async (input: ChangePasswordInput) => {
       if (!user) throw new Error('Not authenticated.');
-      await changeUserPassword(input);
+      return changePasswordMutation.mutateAsync(input);
     },
-    [user]
+    [changePasswordMutation, user]
   );
 
   return {

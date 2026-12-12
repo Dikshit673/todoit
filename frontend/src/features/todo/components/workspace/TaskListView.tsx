@@ -39,8 +39,13 @@ export function TaskListView({
   const [completedOpen, setCompletedOpen] = useState(true);
 
   return (
-    <ScrollArea className='min-h-0 flex-1 overflow-y-auto p-4'>
-      <div className='mx-auto flex w-full max-w-3xl flex-col gap-2'>
+    <ScrollArea
+      direction='y'
+      thumb='primary'
+      track='transparent'
+      className='min-h-0 flex-1'
+    >
+      <div className='mx-auto flex w-full max-w-3xl flex-col gap-2 p-4'>
         {incompleteTasks.length > 0 ? (
           incompleteTasks.map((task) => (
             <TaskRow
