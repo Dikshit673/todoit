@@ -1,4 +1,5 @@
 import { Toast as ToastPrimitive } from '@base-ui/react/toast';
+import { cva } from 'class-variance-authority';
 import { cn } from 'cn';
 import {
   CircleCheckIcon,
@@ -13,6 +14,68 @@ import * as React from 'react';
 import { Button } from '@/components/ui/button';
 
 const toast = ToastPrimitive.createToastManager();
+
+const toastVariants = cva('', {
+  variants: {
+    type: {
+      default: 'border-border bg-popover text-popover-foreground',
+      success:
+        'border-emerald-500/40 bg-emerald-50 text-emerald-950 dark:border-emerald-500/40 dark:bg-emerald-950 dark:text-emerald-50',
+      info: 'border-sky-500/40 bg-sky-50 text-sky-950 dark:border-sky-500/40 dark:bg-sky-950 dark:text-sky-50',
+      warning:
+        'border-amber-500/40 bg-amber-50 text-amber-950 dark:border-amber-500/40 dark:bg-amber-950 dark:text-amber-50',
+      error:
+        'border-red-500/40 bg-red-50 text-red-950 dark:border-red-500/40 dark:bg-red-950 dark:text-red-50',
+      loading: 'border-border bg-popover text-popover-foreground',
+    },
+  },
+  defaultVariants: {
+    type: 'default',
+  },
+});
+
+const toastIconVariants = cva(
+  "flex size-8 shrink-0 items-center justify-center rounded-full [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4",
+  {
+    variants: {
+      type: {
+        default: 'bg-muted text-foreground',
+        success:
+          'bg-emerald-500/15 text-emerald-600 ring-1 ring-emerald-500/30 dark:text-emerald-400',
+        info: 'bg-sky-500/15 text-sky-600 ring-1 ring-sky-500/30 dark:text-sky-400',
+        warning:
+          'bg-amber-500/15 text-amber-600 ring-1 ring-amber-500/30 dark:text-amber-400',
+        error:
+          'bg-red-500/15 text-red-600 ring-1 ring-red-500/30 dark:text-red-400',
+        loading: 'bg-muted text-muted-foreground',
+      },
+    },
+    defaultVariants: {
+      type: 'default',
+    },
+  }
+);
+
+type ToastVariantType =
+  | 'default'
+  | 'success'
+  | 'info'
+  | 'warning'
+  | 'error'
+  | 'loading';
+
+function resolveToastType(type: string | undefined): ToastVariantType {
+  if (
+    type === 'success' ||
+    type === 'info' ||
+    type === 'warning' ||
+    type === 'error' ||
+    type === 'loading'
+  ) {
+    return type;
+  }
+  return 'default';
+}
 
 function ToastProvider({ ...props }: ToastPrimitive.Provider.Props) {
   return <ToastPrimitive.Provider {...props} />;
@@ -35,12 +98,16 @@ function ToastViewport({ className, ...props }: ToastPrimitive.Viewport.Props) {
   );
 }
 
-function Toast({ className, ...props }: ToastPrimitive.Root.Props) {
+function Toast({ className, toast: toastItem, ...props }: ToastPrimitive.Root.Props) {
+  const variantType = resolveToastType(toastItem.type);
+
   return (
     <ToastPrimitive.Root
       data-slot='toast'
+      toast={toastItem}
       className={cn(
-        'group/toast bg-popover text-popover-foreground focus-visible:border-ring focus-visible:ring-ring/50 pointer-events-auto absolute right-0 bottom-0 z-[calc(1000-var(--toast-index))] w-full origin-bottom rounded-2xl border shadow-lg will-change-transform outline-none select-none focus-visible:ring-[3px]',
+        'group/toast focus-visible:border-ring focus-visible:ring-ring/50 pointer-events-auto absolute right-0 bottom-0 z-[calc(1000-var(--toast-index))] w-full origin-bottom rounded-2xl border shadow-lg will-change-transform outline-none select-none focus-visible:ring-[3px]',
+        toastVariants({ type: variantType }),
         '[--gap:0.75rem] [--height:var(--toast-frontmost-height,var(--toast-height))] [--offset-y:calc(var(--toast-offset-y)*-1+calc(var(--toast-index)*var(--gap)*-1)+var(--toast-swipe-movement-y))] [--peek:0.75rem] [--scale:calc(max(0,1-(var(--toast-index)*0.1)))] [--shrink:calc(1-var(--scale))]',
         'h-(--height) [transform:translateX(var(--toast-swipe-movement-x))_translateY(calc(var(--toast-swipe-movement-y)-(var(--toast-index)*var(--peek))-(var(--shrink)*var(--height))))_scale(var(--scale))] [transition:transform_500ms_cubic-bezier(0.22,1,0.36,1),opacity_500ms,height_150ms]',
         "after:absolute after:top-full after:left-0 after:h-[calc(var(--gap)+1px)] after:w-full after:content-['']",
@@ -79,7 +146,7 @@ function ToastTitle({ className, ...props }: ToastPrimitive.Title.Props) {
   return (
     <ToastPrimitive.Title
       data-slot='toast-title'
-      className={cn('text-sm font-medium', className)}
+      className={cn('text-sm font-semibold', className)}
       {...props}
     />
   );
@@ -92,7 +159,7 @@ function ToastDescription({
   return (
     <ToastPrimitive.Description
       data-slot='toast-description'
-      className={cn('text-muted-foreground text-sm', className)}
+      className={cn('text-sm opacity-80', className)}
       {...props}
     />
   );
@@ -125,7 +192,7 @@ function ToastClose({
       aria-label='Close toast'
       render={render}
       className={cn(
-        "text-muted-foreground hover:text-foreground relative shrink-0 after:absolute after:-inset-2 after:content-['']",
+        "relative shrink-0 opacity-70 hover:opacity-100 after:absolute after:-inset-2 after:content-['']",
         className
       )}
       {...props}
@@ -136,25 +203,18 @@ function ToastClose({
 }
 
 function ToastIcon({ type }: { type: string | undefined }) {
+  const variantType = resolveToastType(type);
   let icon: React.ReactNode = null;
 
-  if (type === 'success') {
+  if (variantType === 'success') {
     icon = <CircleCheckIcon aria-hidden='true' />;
-  }
-
-  if (type === 'info') {
+  } else if (variantType === 'info') {
     icon = <InfoIcon aria-hidden='true' />;
-  }
-
-  if (type === 'warning') {
+  } else if (variantType === 'warning') {
     icon = <TriangleAlertIcon aria-hidden='true' />;
-  }
-
-  if (type === 'error') {
-    icon = <OctagonXIcon className='text-destructive' aria-hidden='true' />;
-  }
-
-  if (type === 'loading') {
+  } else if (variantType === 'error') {
+    icon = <OctagonXIcon aria-hidden='true' />;
+  } else if (variantType === 'loading') {
     icon = <Loader2Icon className='animate-spin' aria-hidden='true' />;
   }
 
@@ -165,7 +225,7 @@ function ToastIcon({ type }: { type: string | undefined }) {
   return (
     <span
       data-slot='toast-icon'
-      className="shrink-0 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4"
+      className={toastIconVariants({ type: variantType })}
     >
       {icon}
     </span>
