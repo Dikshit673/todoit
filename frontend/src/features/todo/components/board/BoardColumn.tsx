@@ -1,5 +1,10 @@
 import { cn } from 'cn';
-import { Plus } from 'lucide-react';
+import {
+  MoreHorizontal,
+  Pencil,
+  Plus,
+  Trash2,
+} from 'lucide-react';
 import { useState } from 'react';
 
 import { Badge } from '@/components/ui/badge';
@@ -12,22 +17,27 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
 import { useTodo } from '../../contexts/todo-context';
-import type { TaskStatus, TodoItem } from '../../todo.type';
+import type { BoardColumnItem, TodoItem } from '../../model/types';
+import { COLUMN_COLOR_OPTIONS } from './AddColumnCard';
 import { BoardTaskCard } from './BoardTaskCard';
 
-export interface BoardColumnConfig {
-  id: TaskStatus;
-  title: string;
-  accentClass: string;
-}
-
 interface BoardColumnProps {
-  column: BoardColumnConfig;
+  column: BoardColumnItem;
   tasks: TodoItem[];
+  canDelete: boolean;
   isDragOver: boolean;
   draggingId: string | null;
   onDragOver: () => void;
@@ -40,6 +50,7 @@ interface BoardColumnProps {
 export function BoardColumn({
   column,
   tasks,
+  canDelete,
   isDragOver,
   draggingId,
   onDragOver,
@@ -54,17 +65,28 @@ export function BoardColumn({
     getListName,
     addTask,
     toggleTaskImportant,
+    updateColumn,
+    deleteColumn,
   } = useTodo();
 
   const [isAdding, setIsAdding] = useState(false);
   const [newTitle, setNewTitle] = useState('');
+  const [isRenaming, setIsRenaming] = useState(false);
+  const [renameTitle, setRenameTitle] = useState(column.title);
 
   const handleCreate = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newTitle.trim()) return;
-    addTask(newTitle, { status: column.id });
+    addTask(newTitle, { status: column.key });
     setNewTitle('');
     setIsAdding(false);
+  };
+
+  const handleRenameSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!renameTitle.trim()) return;
+    updateColumn(column.id, { title: renameTitle });
+    setIsRenaming(false);
   };
 
   return (
@@ -86,14 +108,41 @@ export function BoardColumn({
       )}
     >
       <CardHeader>
-        <CardTitle className='flex items-center gap-2'>
-          <span className={cn('h-4 w-1 rounded-full', column.accentClass)} />
-          <span>{column.title}</span>
-          <Badge variant='secondary' className='tabular-nums'>
+        <CardTitle className='flex min-w-0 items-center gap-2'>
+          <span
+            className={cn('h-4 w-1 shrink-0 rounded-full', column.accentClass)}
+          />
+          {isRenaming ? (
+            <form onSubmit={handleRenameSubmit} className='min-w-0 flex-1'>
+              <Input
+                autoFocus
+                value={renameTitle}
+                onChange={(e) => setRenameTitle(e.target.value)}
+                onBlur={() => {
+                  if (renameTitle.trim()) {
+                    updateColumn(column.id, { title: renameTitle });
+                  }
+                  setIsRenaming(false);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') {
+                    setRenameTitle(column.title);
+                    setIsRenaming(false);
+                  }
+                }}
+                className='bg-background h-6 px-1.5 text-xs font-semibold'
+                aria-label='Rename category'
+              />
+            </form>
+          ) : (
+            <span className='truncate'>{column.title}</span>
+          )}
+          <Badge variant='secondary' className='shrink-0 tabular-nums'>
             {tasks.length}
           </Badge>
         </CardTitle>
-        <CardAction>
+
+        <CardAction className='flex items-center gap-0.5'>
           <Button
             type='button'
             variant='ghost'
@@ -106,6 +155,81 @@ export function BoardColumn({
           >
             <Plus />
           </Button>
+
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={
+                <Button
+                  type='button'
+                  variant='ghost'
+                  size='icon-xs'
+                  aria-label={`${column.title} actions`}
+                >
+                  <MoreHorizontal />
+                </Button>
+              }
+            />
+            <DropdownMenuContent align='end' className='w-48'>
+              <DropdownMenuGroup>
+                <DropdownMenuLabel>Category actions</DropdownMenuLabel>
+                <DropdownMenuItem
+                  onClick={() => {
+                    setIsAdding(true);
+                    setNewTitle('');
+                  }}
+                >
+                  <Plus className='size-3.5' />
+                  <span>Add task</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onClick={() => {
+                    setRenameTitle(column.title);
+                    setIsRenaming(true);
+                  }}
+                >
+                  <Pencil className='size-3.5' />
+                  <span>Rename category</span>
+                </DropdownMenuItem>
+              </DropdownMenuGroup>
+
+              <DropdownMenuSeparator />
+
+              <DropdownMenuGroup>
+                <DropdownMenuLabel>Color</DropdownMenuLabel>
+                <div className='flex items-center gap-1.5 px-2 py-1.5'>
+                  {COLUMN_COLOR_OPTIONS.map((color) => (
+                    <button
+                      key={color.value}
+                      type='button'
+                      title={color.label}
+                      aria-label={`Set ${color.label} color`}
+                      onClick={() =>
+                        updateColumn(column.id, { accentClass: color.value })
+                      }
+                      className={cn(
+                        'size-4 rounded-full transition-transform',
+                        color.value,
+                        column.accentClass === color.value
+                          ? 'ring-foreground ring-offset-background scale-110 ring-2 ring-offset-1'
+                          : 'opacity-70 hover:opacity-100'
+                      )}
+                    />
+                  ))}
+                </div>
+              </DropdownMenuGroup>
+
+              <DropdownMenuSeparator />
+
+              <DropdownMenuItem
+                disabled={!canDelete}
+                onClick={() => deleteColumn(column.id)}
+                className='text-destructive focus:text-destructive'
+              >
+                <Trash2 className='size-3.5' />
+                <span>Delete category</span>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </CardAction>
       </CardHeader>
 
@@ -120,7 +244,7 @@ export function BoardColumn({
             <BoardTaskCard
               key={task.id}
               task={task}
-              columnId={column.id}
+              columnId={column.key}
               listName={getListName(task.listId)}
               isSelected={selectedTaskId === task.id}
               isDragging={draggingId === task.id}

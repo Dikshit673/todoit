@@ -3,14 +3,13 @@ import type {
   SystemFolderId,
   TaskStatus,
   TodoItem,
-} from '../todo.type';
+} from './types';
 
 export type TaskFilter = 'all' | 'important' | 'today' | 'scheduled';
 
 export function getTaskStatus(task: TodoItem): TaskStatus {
-  if (task.completed || task.status === 'done') return 'done';
-  if (task.status === 'in_progress') return 'in_progress';
-  return 'todo';
+  if (task.status) return task.status;
+  return task.completed ? 'done' : 'todo';
 }
 
 export function matchesSystemFolder(
@@ -50,4 +49,32 @@ export function filterTasks(
     if (filterBy === 'scheduled') return Boolean(task.dueDate);
     return true;
   });
+}
+
+export function getTopDashboardTasks(tasks: TodoItem[], limit = 7): TodoItem[] {
+  return tasks
+    .filter((task) => getTaskStatus(task) !== 'done')
+    .sort((a, b) => {
+      if (a.isImportant !== b.isImportant) return a.isImportant ? -1 : 1;
+      if (a.dueDate && b.dueDate) return a.dueDate.localeCompare(b.dueDate);
+      if (a.dueDate !== b.dueDate) return a.dueDate ? -1 : 1;
+      return b.createdAt.localeCompare(a.createdAt);
+    })
+    .slice(0, limit);
+}
+
+export function splitScheduleTasks(tasks: TodoItem[], todayIso: string) {
+  const incompleteTasks = tasks.filter((t) => !t.completed);
+  return {
+    incompleteTasks,
+    overdueTasks: incompleteTasks.filter(
+      (t) => t.dueDate && t.dueDate < todayIso
+    ),
+    todayTasks: incompleteTasks.filter(
+      (t) => t.dueDate === todayIso || (!t.dueDate && t.isToday)
+    ),
+    upcomingTasks: incompleteTasks
+      .filter((t) => t.dueDate && t.dueDate > todayIso)
+      .sort((a, b) => (a.dueDate ?? '').localeCompare(b.dueDate ?? '')),
+  };
 }

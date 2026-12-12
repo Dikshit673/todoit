@@ -21,7 +21,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { toast } from '@/components/ui/toast';
-import { PasswordInput } from '@/features/auth/components/ui/PasswordInput';
+import { PasswordInput } from '@/features/auth/components/shared/PasswordInput';
 import { useAuth } from '@/features/auth/contexts/auth-context';
 
 export const Route = createFileRoute('/_user/account')({

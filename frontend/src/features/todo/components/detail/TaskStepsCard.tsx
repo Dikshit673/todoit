@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
 
 import { useTodo } from '../../contexts/todo-context';
-import type { TodoItem } from '../../todo.type';
+import type { TodoItem } from '../../model/types';
 
 export function TaskStepsCard({ task }: { task: TodoItem }) {
   const {

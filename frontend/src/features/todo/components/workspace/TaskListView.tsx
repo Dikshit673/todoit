@@ -10,8 +10,8 @@ import {
 import { ScrollArea } from '@/components/ui/scroll-area';
 
 import { useTodo } from '../../contexts/todo-context';
-import type { TodoItem } from '../../todo.type';
-import { TaskRow } from '../TaskRow';
+import type { TodoItem } from '../../model/types';
+import { TaskRow } from '../shared/TaskRow';
 
 interface TaskListViewProps {
   incompleteTasks: TodoItem[];

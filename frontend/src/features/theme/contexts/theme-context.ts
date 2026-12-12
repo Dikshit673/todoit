@@ -1,6 +1,6 @@
 import { createContext, useContext } from 'react';
 
-import type { ThemeContextValue } from '../theme.types';
+import type { ThemeContextValue } from '../model/types';
 
 export const ThemeContext = createContext<ThemeContextValue | null>(null);
 

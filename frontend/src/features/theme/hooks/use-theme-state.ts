@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 
-import type { Theme } from '../theme.types';
 import {
   applyTheme,
   getStoredTheme,
   isDarkTheme,
   saveTheme,
-} from '../utils/theme.util';
+} from '../data/theme-preferences';
+import type { Theme } from '../model/types';
 
 export function useThemeState(defaultTheme?: Theme) {
   const [theme, setThemeState] = useState<Theme>(

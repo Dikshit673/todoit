@@ -10,6 +10,7 @@ import {
 } from '@/components/ui/card';
 
 import { useTodo } from '../../contexts/todo-context';
+import { ProgressBar } from '../shared/ProgressBar';
 
 export function DashboardListsCard() {
   const { lists, tasks, setActiveView } = useTodo();
@@ -66,12 +67,7 @@ export function DashboardListsCard() {
                     <span className='text-muted-foreground'>Progress</span>
                     <span className='font-medium tabular-nums'>{pct}%</span>
                   </div>
-                  <div className='bg-muted h-1.5 w-full overflow-hidden rounded-full'>
-                    <div
-                      className='bg-primary h-full rounded-full transition-all'
-                      style={{ width: `${pct}%` }}
-                    />
-                  </div>
+                  <ProgressBar value={pct} />
                 </CardContent>
               </Card>
             );

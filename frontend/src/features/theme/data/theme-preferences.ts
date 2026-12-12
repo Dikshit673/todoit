@@ -1,4 +1,4 @@
-import { type Theme, THEMES } from '../theme.types';
+import { type Theme, THEMES } from '../model/types';
 
 const STORAGE_KEY = 'app-theme';
 const DARK_THEMES: Theme[] = ['dark', 'ocean'];

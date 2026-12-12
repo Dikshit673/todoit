@@ -1,11 +1,11 @@
-import { ChevronRight, Home } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { SidebarTrigger } from '@/components/ui/sidebar';
 
 import { useTodo } from '../../contexts/todo-context';
-import { getGreeting } from '../../utils/date.util';
+import { getGreeting } from '../../model/date';
+import { WorkspaceHeader } from '../shared/WorkspaceHeader';
 import { DashboardKpiCards } from './DashboardKpiCards';
 import { DashboardListsCard } from './DashboardListsCard';
 import { DashboardMyTasksCard } from './DashboardMyTasksCard';
@@ -17,16 +17,11 @@ export function HomeDashboard() {
 
   return (
     <div className='flex h-full min-h-0 flex-1 flex-col'>
-      <header className='flex h-14 shrink-0 items-center justify-between gap-3 border-b px-4'>
-        <div className='flex items-center gap-2 text-sm'>
-          <SidebarTrigger />
-          <Home className='text-muted-foreground size-4' />
-          <ChevronRight className='text-muted-foreground size-3.5' />
-          <span className='text-muted-foreground'>Dashboard</span>
-          <ChevronRight className='text-muted-foreground size-3.5' />
-          <span className='font-medium'>Overview</span>
-        </div>
-      </header>
+      <WorkspaceHeader>
+        <span className='text-muted-foreground'>Dashboard</span>
+        <ChevronRight className='text-muted-foreground size-3.5' />
+        <span className='font-medium'>Overview</span>
+      </WorkspaceHeader>
 
       <ScrollArea
         direction='y'

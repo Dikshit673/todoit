@@ -2,6 +2,7 @@ import { createContext, useContext } from 'react';
 
 import type {
   ActiveView,
+  BoardColumnItem,
   SortOption,
   SystemFolderId,
   TaskStatus,
@@ -9,12 +10,14 @@ import type {
   TodoItem,
   TodoList,
   UserProfile,
-} from '../todo.type';
+} from '../model/types';
 
 export interface TodoContextValue {
   user: UserProfile;
   tasks: TodoItem[];
   lists: TodoList[];
+  columns: BoardColumnItem[];
+  isLoading: boolean;
   activeView: ActiveView;
   setActiveView: (view: ActiveView) => void;
   taskViewMode: TaskViewMode;
@@ -49,6 +52,12 @@ export interface TodoContextValue {
   addList: (name: string) => TodoList | null;
   renameList: (id: string, name: string) => void;
   deleteList: (id: string) => void;
+  addColumn: (title: string, accentClass?: string) => void;
+  updateColumn: (
+    id: string,
+    patch: { title?: string; accentClass?: string }
+  ) => void;
+  deleteColumn: (id: string) => void;
 }
 
 export const TodoContext = createContext<TodoContextValue | null>(null);

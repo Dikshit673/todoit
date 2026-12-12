@@ -6,7 +6,7 @@ import type {
   LoginInput,
   SignupInput,
   UpdateProfileInput,
-} from '../auth.type';
+} from '../model/types';
 
 export interface AuthContextValue {
   user: AuthUser | null;

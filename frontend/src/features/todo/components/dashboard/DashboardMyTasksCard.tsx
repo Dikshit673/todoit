@@ -16,8 +16,8 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 
 import { useTodo } from '../../contexts/todo-context';
-import { formatDueDateLabel } from '../../utils/date.util';
-import { getTaskStatus } from '../../utils/task.util';
+import { formatDueDateLabel } from '../../model/date';
+import { getTaskStatus, getTopDashboardTasks } from '../../model/selectors';
 
 export function DashboardMyTasksCard() {
   const {
@@ -33,14 +33,7 @@ export function DashboardMyTasksCard() {
   const [quickTitle, setQuickTitle] = useState('');
 
   const incompleteTasks = tasks.filter((t) => getTaskStatus(t) !== 'done');
-  const topTasks = [...incompleteTasks]
-    .sort((a, b) => {
-      if (a.isImportant !== b.isImportant) return a.isImportant ? -1 : 1;
-      if (a.dueDate && b.dueDate) return a.dueDate.localeCompare(b.dueDate);
-      if (a.dueDate !== b.dueDate) return a.dueDate ? -1 : 1;
-      return b.createdAt.localeCompare(a.createdAt);
-    })
-    .slice(0, 7);
+  const topTasks = getTopDashboardTasks(tasks, 7);
 
   const handleQuickAdd = (e: React.FormEvent) => {
     e.preventDefault();
