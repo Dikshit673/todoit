@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 
-import LoginForm from '@/features/auth/components/LoginForm';
+import LoginForm from '@/features/auth/components/login/LoginForm';
 
 interface LoginSearch {
   redirect?: string;

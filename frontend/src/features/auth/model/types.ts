@@ -6,8 +6,9 @@ export interface AuthUser {
   createdAt: string;
 }
 
-export interface StoredUser extends AuthUser {
-  password: string;
+export interface AuthResponse {
+  user: AuthUser;
+  token: string;
 }
 
 export interface LoginInput {
@@ -24,6 +25,7 @@ export interface SignupInput {
 export interface UpdateProfileInput {
   name: string;
   email: string;
+  avatar?: string;
 }
 
 export interface ChangePasswordInput {
@@ -33,5 +35,6 @@ export interface ChangePasswordInput {
 
 export interface ResetPasswordInput {
   email: string;
+  code: string;
   newPassword: string;
 }

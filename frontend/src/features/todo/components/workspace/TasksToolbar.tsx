@@ -2,9 +2,9 @@ import {
   ArrowUpDown,
   ChevronRight,
   Filter,
-  Home,
   LayoutGrid,
   List,
+  type LucideIcon,
   Plus,
 } from 'lucide-react';
 
@@ -18,10 +18,10 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { SidebarTrigger } from '@/components/ui/sidebar';
 
-import type { SortOption, TaskViewMode } from '../../todo.type';
-import type { TaskFilter } from '../../utils/task.util';
+import type { TaskFilter } from '../../model/selectors';
+import type { SortOption, TaskViewMode } from '../../model/types';
+import { WorkspaceHeader } from '../shared/WorkspaceHeader';
 
 const FILTER_LABELS: Record<TaskFilter, string> = {
   all: 'All tasks',
@@ -35,6 +35,60 @@ const SORT_LABELS: Record<SortOption, string> = {
   dueDate: 'Due date',
   created: 'Newest first',
 };
+
+interface ToolbarDropdownProps<T extends string> {
+  label: string;
+  menuTitle: string;
+  icon: LucideIcon;
+  value: T;
+  options: Record<T, string>;
+  variant?: 'outline' | 'secondary';
+  onChange: (value: T) => void;
+}
+
+function ToolbarDropdown<T extends string>({
+  label,
+  menuTitle,
+  icon: Icon,
+  value,
+  options,
+  variant = 'outline',
+  onChange,
+}: ToolbarDropdownProps<T>) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        render={
+          <Button
+            variant={variant}
+            size='sm'
+            className='h-8 gap-1.5 text-xs'
+          >
+            <Icon className='size-3.5' />
+            {label}
+          </Button>
+        }
+      />
+      <DropdownMenuContent align='end' className='w-44'>
+        <DropdownMenuGroup>
+          <DropdownMenuLabel>{menuTitle}</DropdownMenuLabel>
+          {(Object.keys(options) as T[]).map((option) => (
+            <DropdownMenuItem
+              key={option}
+              onClick={() => onChange(option)}
+              className='justify-between'
+            >
+              <span>{options[option]}</span>
+              {value === option && (
+                <span className='text-xs font-semibold'>✓</span>
+              )}
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
 
 interface TasksToolbarProps {
   headerTitle: string;
@@ -61,26 +115,23 @@ export function TasksToolbar({
 }: TasksToolbarProps) {
   return (
     <>
-      <header className='flex h-14 shrink-0 items-center justify-between gap-3 border-b px-4'>
-        <div className='flex min-w-0 items-center gap-2 text-sm'>
-          <SidebarTrigger />
-          <Home className='text-muted-foreground size-4 shrink-0' />
-          <ChevronRight className='text-muted-foreground size-3.5 shrink-0' />
-          <span className='text-muted-foreground truncate'>{headerTitle}</span>
-          <ChevronRight className='text-muted-foreground size-3.5 shrink-0' />
-          <span className='font-medium capitalize'>{taskViewMode}</span>
-        </div>
-
-        <Button
-          type='button'
-          size='sm'
-          className='gap-1.5'
-          onClick={onToggleQuickAdd}
-        >
-          <Plus className='size-4' />
-          New task
-        </Button>
-      </header>
+      <WorkspaceHeader
+        actions={
+          <Button
+            type='button'
+            size='sm'
+            className='gap-1.5'
+            onClick={onToggleQuickAdd}
+          >
+            <Plus className='size-4' />
+            New task
+          </Button>
+        }
+      >
+        <span className='text-muted-foreground truncate'>{headerTitle}</span>
+        <ChevronRight className='text-muted-foreground size-3.5 shrink-0' />
+        <span className='font-medium capitalize'>{taskViewMode}</span>
+      </WorkspaceHeader>
 
       <div className='flex flex-col gap-3 border-b px-4 py-3 sm:flex-row sm:items-center sm:justify-between'>
         <div className='flex items-center gap-2.5'>
@@ -116,69 +167,24 @@ export function TasksToolbar({
             </Button>
           </div>
 
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              render={
-                <Button
-                  variant={filterBy !== 'all' ? 'secondary' : 'outline'}
-                  size='sm'
-                  className='h-8 gap-1.5 text-xs'
-                >
-                  <Filter className='size-3.5' />
-                  {filterBy === 'all' ? 'Filter' : FILTER_LABELS[filterBy]}
-                </Button>
-              }
-            />
-            <DropdownMenuContent align='end' className='w-44'>
-              <DropdownMenuGroup>
-                <DropdownMenuLabel>Filter tasks</DropdownMenuLabel>
-                {(Object.keys(FILTER_LABELS) as TaskFilter[]).map((option) => (
-                  <DropdownMenuItem
-                    key={option}
-                    onClick={() => onChangeFilter(option)}
-                    className='justify-between'
-                  >
-                    <span>{FILTER_LABELS[option]}</span>
-                    {filterBy === option && (
-                      <span className='text-xs font-semibold'>✓</span>
-                    )}
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuGroup>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <ToolbarDropdown
+            label={filterBy === 'all' ? 'Filter' : FILTER_LABELS[filterBy]}
+            menuTitle='Filter tasks'
+            icon={Filter}
+            value={filterBy}
+            options={FILTER_LABELS}
+            variant={filterBy !== 'all' ? 'secondary' : 'outline'}
+            onChange={onChangeFilter}
+          />
 
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              render={
-                <Button
-                  variant='outline'
-                  size='sm'
-                  className='h-8 gap-1.5 text-xs'
-                >
-                  <ArrowUpDown className='size-3.5' />
-                  {SORT_LABELS[sortBy]}
-                </Button>
-              }
-            />
-            <DropdownMenuContent align='end' className='w-44'>
-              <DropdownMenuGroup>
-                <DropdownMenuLabel>Sort by</DropdownMenuLabel>
-                {(Object.keys(SORT_LABELS) as SortOption[]).map((option) => (
-                  <DropdownMenuItem
-                    key={option}
-                    onClick={() => onChangeSort(option)}
-                    className='justify-between'
-                  >
-                    <span>{SORT_LABELS[option]}</span>
-                    {sortBy === option && (
-                      <span className='text-xs font-semibold'>✓</span>
-                    )}
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuGroup>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <ToolbarDropdown
+            label={SORT_LABELS[sortBy]}
+            menuTitle='Sort by'
+            icon={ArrowUpDown}
+            value={sortBy}
+            options={SORT_LABELS}
+            onChange={onChangeSort}
+          />
         </div>
       </div>
     </>

@@ -1,9 +1,4 @@
-import {
-  Calendar as CalendarIcon,
-  ChevronRight,
-  Home,
-  Plus,
-} from 'lucide-react';
+import { Calendar as CalendarIcon, Plus } from 'lucide-react';
 import { useState } from 'react';
 
 import { Badge } from '@/components/ui/badge';
@@ -21,7 +16,6 @@ import {
   InputGroupInput,
 } from '@/components/ui/input-group';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { SidebarTrigger } from '@/components/ui/sidebar';
 
 import { useTodo } from '../../contexts/todo-context';
 import {
@@ -29,7 +23,9 @@ import {
   getOffsetIsoDate,
   parseIsoDate,
   toIsoDate,
-} from '../../utils/date.util';
+} from '../../model/date';
+import { splitScheduleTasks } from '../../model/selectors';
+import { WorkspaceHeader } from '../shared/WorkspaceHeader';
 import { ScheduleSection } from './ScheduleSection';
 
 export function ScheduleView() {
@@ -40,17 +36,8 @@ export function ScheduleView() {
   const [calendarOpen, setCalendarOpen] = useState(false);
 
   const todayIso = getOffsetIsoDate(0);
-  const incompleteTasks = visibleTasks.filter((t) => !t.completed);
-
-  const overdueTasks = incompleteTasks.filter(
-    (t) => t.dueDate && t.dueDate < todayIso
-  );
-  const todayTasks = incompleteTasks.filter(
-    (t) => t.dueDate === todayIso || (!t.dueDate && t.isToday)
-  );
-  const upcomingTasks = incompleteTasks
-    .filter((t) => t.dueDate && t.dueDate > todayIso)
-    .sort((a, b) => (a.dueDate ?? '').localeCompare(b.dueDate ?? ''));
+  const { incompleteTasks, overdueTasks, todayTasks, upcomingTasks } =
+    splitScheduleTasks(visibleTasks, todayIso);
 
   const handleAdd = (e: React.FormEvent) => {
     e.preventDefault();
@@ -64,17 +51,12 @@ export function ScheduleView() {
 
   return (
     <div className='flex min-h-0 min-w-0 flex-1 flex-col'>
-      <header className='flex h-14 shrink-0 items-center justify-between gap-3 border-b px-4'>
-        <div className='flex items-center gap-2 text-sm'>
-          <SidebarTrigger />
-          <Home className='text-muted-foreground size-4' />
-          <ChevronRight className='text-muted-foreground size-3.5' />
-          <span className='font-medium'>Schedule</span>
-          <Badge variant='secondary' className='h-5 px-1.5 text-xs tabular-nums'>
-            {incompleteTasks.length}
-          </Badge>
-        </div>
-      </header>
+      <WorkspaceHeader>
+        <span className='font-medium'>Schedule</span>
+        <Badge variant='secondary' className='h-5 px-1.5 text-xs tabular-nums'>
+          {incompleteTasks.length}
+        </Badge>
+      </WorkspaceHeader>
 
       <div className='border-b p-4'>
         <div className='mb-3 flex items-center gap-2'>

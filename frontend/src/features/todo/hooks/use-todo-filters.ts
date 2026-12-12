@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 
+import { matchesSystemFolder, sortTasks } from '../model/selectors';
 import type {
   ActiveView,
   SortOption,
@@ -7,8 +8,7 @@ import type {
   TaskViewMode,
   TodoItem,
   TodoList,
-} from '../todo.type';
-import { matchesSystemFolder, sortTasks } from '../utils/task.util';
+} from '../model/types';
 
 export function useTodoFilters(tasks: TodoItem[], lists: TodoList[]) {
   const [activeView, setActiveView] = useState<ActiveView>({

@@ -13,8 +13,9 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 
-import type { TaskStatus, TodoItem } from '../../todo.type';
-import { formatDueDateLabel } from '../../utils/date.util';
+import { formatDueDateLabel } from '../../model/date';
+import type { TaskStatus, TodoItem } from '../../model/types';
+import { ProgressBar } from '../shared/ProgressBar';
 
 interface BoardTaskCardProps {
   task: TodoItem;
@@ -152,12 +153,7 @@ export function BoardTaskCard({
                   {completedSteps}/{task.steps.length}
                 </span>
               </div>
-              <div className='bg-muted h-1.5 w-full overflow-hidden rounded-full'>
-                <div
-                  className='bg-primary h-full rounded-full transition-all'
-                  style={{ width: `${stepPct}%` }}
-                />
-              </div>
+              <ProgressBar value={stepPct} />
             </div>
           )}
         </CardContent>

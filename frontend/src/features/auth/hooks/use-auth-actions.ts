@@ -1,4 +1,6 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+
+import { AUTH_UNAUTHORIZED_EVENT } from '@/lib/api-client';
 
 import type {
   AuthUser,
@@ -6,17 +8,41 @@ import type {
   LoginInput,
   SignupInput,
   UpdateProfileInput,
-} from '../auth.type';
+} from '../model/types';
 import { changeUserPassword, updateUserProfile } from '../utils/account.util';
 import {
   getSessionUser,
   loginWithCredentials,
   logoutSession,
+  refreshSessionUser,
   signupWithCredentials,
 } from '../utils/auth.util';
 
 export function useAuthActions() {
   const [user, setUser] = useState<AuthUser | null>(() => getSessionUser());
+
+  useEffect(() => {
+    let active = true;
+
+    void refreshSessionUser().then((freshUser) => {
+      if (active) {
+        setUser(freshUser);
+      }
+    });
+
+    const handleUnauthorized = () => {
+      void logoutSession();
+      if (active) {
+        setUser(null);
+      }
+    };
+
+    window.addEventListener(AUTH_UNAUTHORIZED_EVENT, handleUnauthorized);
+    return () => {
+      active = false;
+      window.removeEventListener(AUTH_UNAUTHORIZED_EVENT, handleUnauthorized);
+    };
+  }, []);
 
   const login = useCallback(async (input: LoginInput) => {
     const nextUser = await loginWithCredentials(input);
@@ -38,7 +64,7 @@ export function useAuthActions() {
   const updateProfile = useCallback(
     async (input: UpdateProfileInput) => {
       if (!user) throw new Error('Not authenticated.');
-      const nextUser = await updateUserProfile(user.id, input);
+      const nextUser = await updateUserProfile(input);
       setUser(nextUser);
       return nextUser;
     },
@@ -48,7 +74,7 @@ export function useAuthActions() {
   const changePassword = useCallback(
     async (input: ChangePasswordInput) => {
       if (!user) throw new Error('Not authenticated.');
-      await changeUserPassword(user.id, input);
+      await changeUserPassword(input);
     },
     [user]
   );

@@ -3,18 +3,13 @@ import { useState } from 'react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
 import { useTodo } from '../../contexts/todo-context';
-import type { TaskStatus, TodoItem } from '../../todo.type';
-import { getTaskStatus } from '../../utils/task.util';
-import { BoardColumn, type BoardColumnConfig } from './BoardColumn';
-
-const COLUMNS: BoardColumnConfig[] = [
-  { id: 'todo', title: 'To Do', accentClass: 'bg-sky-500' },
-  { id: 'in_progress', title: 'In Progress', accentClass: 'bg-amber-500' },
-  { id: 'done', title: 'Done', accentClass: 'bg-emerald-500' },
-];
+import { getTaskStatus } from '../../model/selectors';
+import type { TaskStatus, TodoItem } from '../../model/types';
+import { AddColumnCard } from './AddColumnCard';
+import { BoardColumn } from './BoardColumn';
 
 export function TaskBoardView({ tasks }: { tasks: TodoItem[] }) {
-  const { moveTaskStatus } = useTodo();
+  const { columns, moveTaskStatus, addColumn } = useTodo();
   const [dragOverColumn, setDragOverColumn] = useState<TaskStatus | null>(null);
   const [draggingId, setDraggingId] = useState<string | null>(null);
 
@@ -26,25 +21,26 @@ export function TaskBoardView({ tasks }: { tasks: TodoItem[] }) {
       className='h-full w-full'
     >
       <div className='flex h-full min-h-0 w-max min-w-full gap-4 p-4'>
-        {COLUMNS.map((column) => (
+        {columns.map((column) => (
           <BoardColumn
             key={column.id}
             column={column}
-            tasks={tasks.filter((task) => getTaskStatus(task) === column.id)}
-            isDragOver={dragOverColumn === column.id}
+            tasks={tasks.filter((task) => getTaskStatus(task) === column.key)}
+            canDelete={columns.length > 1}
+            isDragOver={dragOverColumn === column.key}
             draggingId={draggingId}
             onDragOver={() => {
-              if (dragOverColumn !== column.id) {
-                setDragOverColumn(column.id);
+              if (dragOverColumn !== column.key) {
+                setDragOverColumn(column.key);
               }
             }}
             onDragLeave={() => {
-              if (dragOverColumn === column.id) {
+              if (dragOverColumn === column.key) {
                 setDragOverColumn(null);
               }
             }}
             onDropTask={(taskId) => {
-              moveTaskStatus(taskId, column.id);
+              moveTaskStatus(taskId, column.key);
               setDragOverColumn(null);
               setDraggingId(null);
             }}
@@ -55,6 +51,8 @@ export function TaskBoardView({ tasks }: { tasks: TodoItem[] }) {
             }}
           />
         ))}
+
+        <AddColumnCard onAddColumn={addColumn} />
       </div>
     </ScrollArea>
   );

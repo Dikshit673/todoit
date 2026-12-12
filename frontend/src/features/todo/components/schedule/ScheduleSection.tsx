@@ -3,8 +3,8 @@ import { cn } from 'cn';
 import { Badge } from '@/components/ui/badge';
 
 import { useTodo } from '../../contexts/todo-context';
-import type { TodoItem } from '../../todo.type';
-import { TaskRow } from '../TaskRow';
+import type { TodoItem } from '../../model/types';
+import { TaskRow } from '../shared/TaskRow';
 
 interface ScheduleSectionProps {
   title: string;

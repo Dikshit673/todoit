@@ -1,12 +1,13 @@
 import { useMemo } from 'react';
 
-import { useAuth } from '@/features/auth/contexts/auth-context';
+import { useAuth } from '@/features/auth';
 
+import { useTodoColumns } from '../hooks/use-todo-columns';
+import { useTodoData } from '../hooks/use-todo-data';
 import { useTodoFilters } from '../hooks/use-todo-filters';
 import { useTodoLists } from '../hooks/use-todo-lists';
-import { useTodoStorage } from '../hooks/use-todo-storage';
 import { useTodoTasks } from '../hooks/use-todo-tasks';
-import type { UserProfile } from '../todo.type';
+import type { UserProfile } from '../model/types';
 import { TodoContext, type TodoContextValue } from './todo-context';
 
 const FALLBACK_USER: UserProfile = {
@@ -17,7 +18,8 @@ const FALLBACK_USER: UserProfile = {
 
 export function TodoProvider({ children }: { children: React.ReactNode }) {
   const { user: authUser } = useAuth();
-  const { tasks, setTasks, lists, setLists } = useTodoStorage(authUser?.id);
+  const { tasks, setTasks, lists, setLists, columns, setColumns, isLoading } =
+    useTodoData(authUser?.id);
   const filters = useTodoFilters(tasks, lists);
 
   const taskActions = useTodoTasks({
@@ -31,6 +33,12 @@ export function TodoProvider({ children }: { children: React.ReactNode }) {
     setTasks,
     setActiveView: filters.setActiveView,
     setSearchQuery: filters.setSearchQuery,
+  });
+
+  const columnActions = useTodoColumns({
+    columns,
+    setColumns,
+    setTasks,
   });
 
   const user = useMemo<UserProfile>(
@@ -50,11 +58,24 @@ export function TodoProvider({ children }: { children: React.ReactNode }) {
       user,
       tasks,
       lists,
+      columns,
+      isLoading,
       ...filters,
       ...taskActions,
       ...listActions,
+      ...columnActions,
     }),
-    [user, tasks, lists, filters, taskActions, listActions]
+    [
+      user,
+      tasks,
+      lists,
+      columns,
+      isLoading,
+      filters,
+      taskActions,
+      listActions,
+      columnActions,
+    ]
   );
 
   return <TodoContext.Provider value={value}>{children}</TodoContext.Provider>;

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const taskStatusSchema = z.enum(['todo', 'in_progress', 'done']);
+export const taskStatusSchema = z.string().trim().min(1).max(64);
 export const repeatFrequencySchema = z.enum([
   'none',
   'daily',

@@ -1,67 +1,55 @@
-import type { AuthUser, LoginInput, SignupInput, StoredUser } from '../auth.type';
 import {
-  createUserId,
-  normalizeEmail,
-  readSessionUserId,
-  readUsers,
-  toPublicUser,
-  writeSession,
-  writeUsers,
-} from './storage.util';
+  getMeApi,
+  loginApi,
+  signupApi,
+} from '../api/auth.api';
+import {
+  clearStoredSession,
+  readStoredUser,
+  writeStoredSession,
+  writeStoredUser,
+} from '../data/session-storage';
+import type { AuthUser, LoginInput, SignupInput } from '../model/types';
 
 export function getSessionUser(): AuthUser | null {
-  const userId = readSessionUserId();
-  if (!userId) return null;
+  return readStoredUser();
+}
 
-  const users = readUsers();
-  const found = users.find((u) => u.id === userId);
-  if (!found) {
-    writeSession(null);
+export async function refreshSessionUser(): Promise<AuthUser | null> {
+  if (!readStoredUser()) return null;
+  try {
+    const user = await getMeApi();
+    writeStoredUser(user);
+    return user;
+  } catch {
+    clearStoredSession();
     return null;
   }
-  return toPublicUser(found);
 }
 
 export async function loginWithCredentials(
   input: LoginInput
 ): Promise<AuthUser> {
-  const email = normalizeEmail(input.email);
-  const users = readUsers();
-  const found = users.find((u) => normalizeEmail(u.email) === email);
-
-  if (!found || found.password !== input.password) {
-    throw new Error('Invalid email or password.');
-  }
-
-  writeSession(found.id);
-  return toPublicUser(found);
+  const { user, token } = await loginApi({
+    email: input.email.trim().toLowerCase(),
+    password: input.password,
+  });
+  writeStoredSession(user, token);
+  return user;
 }
 
 export async function signupWithCredentials(
   input: SignupInput
 ): Promise<AuthUser> {
-  const name = input.name.trim();
-  const email = normalizeEmail(input.email);
-  const users = readUsers();
-
-  if (users.some((u) => normalizeEmail(u.email) === email)) {
-    throw new Error('An account with this email already exists.');
-  }
-
-  const newUser: StoredUser = {
-    id: createUserId(),
-    name,
-    email,
+  const { user, token } = await signupApi({
+    name: input.name.trim(),
+    email: input.email.trim().toLowerCase(),
     password: input.password,
-    avatar: '',
-    createdAt: new Date().toISOString(),
-  };
-
-  writeUsers([...users, newUser]);
-  writeSession(newUser.id);
-  return toPublicUser(newUser);
+  });
+  writeStoredSession(user, token);
+  return user;
 }
 
 export async function logoutSession(): Promise<void> {
-  writeSession(null);
+  clearStoredSession();
 }

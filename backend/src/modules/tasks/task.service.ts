@@ -2,7 +2,6 @@ import { prisma } from '@/config/prisma.js';
 import {
   Prisma,
   RepeatFrequency as PrismaRepeatFrequency,
-  TaskStatus as PrismaTaskStatus,
 } from '@/generated/prisma/client.js';
 import { ApiError } from '@/utils/api-error.js';
 
@@ -14,7 +13,7 @@ import type {
   UpdateTaskInput,
 } from './task.schema.js';
 
-export type FrontendTaskStatus = 'todo' | 'in_progress' | 'done';
+export type FrontendTaskStatus = string;
 export type FrontendRepeatFrequency = 'none' | 'daily' | 'weekly' | 'monthly';
 
 export interface PublicTaskStep {
@@ -37,18 +36,6 @@ export interface PublicTask {
   steps: PublicTaskStep[];
   createdAt: string;
 }
-
-const STATUS_TO_PRISMA: Record<FrontendTaskStatus, PrismaTaskStatus> = {
-  todo: PrismaTaskStatus.TODO,
-  in_progress: PrismaTaskStatus.IN_PROGRESS,
-  done: PrismaTaskStatus.DONE,
-};
-
-const PRISMA_TO_STATUS: Record<PrismaTaskStatus, FrontendTaskStatus> = {
-  TODO: 'todo',
-  IN_PROGRESS: 'in_progress',
-  DONE: 'done',
-};
 
 const REPEAT_TO_PRISMA: Record<FrontendRepeatFrequency, PrismaRepeatFrequency> =
   {
@@ -95,7 +82,7 @@ function toPublicTask(task: SelectedTask): PublicTask {
     id: task.id,
     title: task.title,
     completed: task.completed,
-    status: PRISMA_TO_STATUS[task.status],
+    status: task.status,
     isImportant: task.isImportant,
     isToday: task.isToday,
     listId: task.listId,
@@ -138,17 +125,17 @@ async function ensureTaskOwnedByUser(
 function resolveStatusAndCompleted(
   status?: FrontendTaskStatus,
   completed?: boolean
-): { status?: PrismaTaskStatus; completed?: boolean } {
+): { status?: string; completed?: boolean } {
   if (status !== undefined) {
     return {
-      status: STATUS_TO_PRISMA[status],
+      status,
       completed: completed ?? status === 'done',
     };
   }
   if (completed !== undefined) {
     return {
       completed,
-      status: completed ? PrismaTaskStatus.DONE : PrismaTaskStatus.TODO,
+      status: completed ? 'done' : 'todo',
     };
   }
   return {};
@@ -164,7 +151,7 @@ export async function getTasks(
     where.listId = query.listId === 'null' ? null : query.listId;
   }
   if (query.status !== undefined) {
-    where.status = STATUS_TO_PRISMA[query.status];
+    where.status = query.status;
   }
   if (query.completed !== undefined) {
     where.completed = query.completed;
@@ -232,7 +219,7 @@ export async function createTask(
       userId,
       title: input.title,
       completed: statusFields.completed ?? false,
-      status: statusFields.status ?? PrismaTaskStatus.TODO,
+      status: statusFields.status ?? 'todo',
       isImportant: input.isImportant ?? false,
       isToday: input.isToday ?? false,
       listId: input.listId ?? null,

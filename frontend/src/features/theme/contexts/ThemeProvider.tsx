@@ -1,7 +1,7 @@
 import { type ReactNode, useMemo } from 'react';
 
 import { useThemeState } from '../hooks/use-theme-state';
-import type { Theme } from '../theme.types';
+import type { Theme } from '../model/types';
 import { ThemeContext } from './theme-context';
 
 interface ThemeProviderProps {

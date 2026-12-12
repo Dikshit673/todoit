@@ -13,13 +13,19 @@ import {
 import { Separator } from '@/components/ui/separator';
 
 import { useTodo } from '../../contexts/todo-context';
-import type { RepeatFrequency, TodoItem } from '../../todo.type';
 import {
   formatDueDateLabel,
   getOffsetIsoDate,
   parseIsoDate,
   toIsoDate,
-} from '../../utils/date.util';
+} from '../../model/date';
+import type { RepeatFrequency, TodoItem } from '../../model/types';
+
+const QUICK_DATE_OPTIONS = [
+  { label: 'Today', daysOffset: 0 },
+  { label: 'Tomorrow', daysOffset: 1 },
+  { label: 'Next week', daysOffset: 7 },
+] as const;
 
 const REPEAT_OPTIONS: { value: RepeatFrequency; label: string }[] = [
   { value: 'none', label: 'None' },
@@ -54,36 +60,21 @@ export function TaskScheduleCard({ task }: { task: TodoItem }) {
         </div>
 
         <div className='flex flex-wrap gap-1.5'>
-          <Button
-            type='button'
-            variant='outline'
-            size='xs'
-            onClick={() =>
-              updateTask(task.id, { dueDate: getOffsetIsoDate(0) })
-            }
-          >
-            Today
-          </Button>
-          <Button
-            type='button'
-            variant='outline'
-            size='xs'
-            onClick={() =>
-              updateTask(task.id, { dueDate: getOffsetIsoDate(1) })
-            }
-          >
-            Tomorrow
-          </Button>
-          <Button
-            type='button'
-            variant='outline'
-            size='xs'
-            onClick={() =>
-              updateTask(task.id, { dueDate: getOffsetIsoDate(7) })
-            }
-          >
-            Next week
-          </Button>
+          {QUICK_DATE_OPTIONS.map((opt) => (
+            <Button
+              key={opt.label}
+              type='button'
+              variant='outline'
+              size='xs'
+              onClick={() =>
+                updateTask(task.id, {
+                  dueDate: getOffsetIsoDate(opt.daysOffset),
+                })
+              }
+            >
+              {opt.label}
+            </Button>
+          ))}
         </div>
 
         <DropdownMenu open={calendarOpen} onOpenChange={setCalendarOpen}>

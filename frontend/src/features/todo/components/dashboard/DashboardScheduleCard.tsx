@@ -12,8 +12,8 @@ import {
 } from '@/components/ui/card';
 
 import { useTodo } from '../../contexts/todo-context';
-import { formatDueDateLabel, getOffsetIsoDate } from '../../utils/date.util';
-import { getTaskStatus } from '../../utils/task.util';
+import { formatDueDateLabel, getOffsetIsoDate } from '../../model/date';
+import { getTaskStatus } from '../../model/selectors';
 
 export function DashboardScheduleCard() {
   const { tasks, setActiveView, setSelectedTaskId, getListName } = useTodo();
