@@ -18,27 +18,24 @@ const FALLBACK_USER: UserProfile = {
 
 export function TodoProvider({ children }: { children: React.ReactNode }) {
   const { user: authUser } = useAuth();
-  const { tasks, setTasks, lists, setLists, columns, setColumns, isLoading } =
-    useTodoData(authUser?.id);
+  const { tasks, lists, columns, isLoading } = useTodoData(authUser?.id);
   const filters = useTodoFilters(tasks, lists);
 
   const taskActions = useTodoTasks({
+    userId: authUser?.id,
     activeView: filters.activeView,
-    setTasks,
     setSelectedTaskId: filters.setSelectedTaskId,
   });
 
   const listActions = useTodoLists({
-    setLists,
-    setTasks,
+    userId: authUser?.id,
     setActiveView: filters.setActiveView,
     setSearchQuery: filters.setSearchQuery,
   });
 
   const columnActions = useTodoColumns({
+    userId: authUser?.id,
     columns,
-    setColumns,
-    setTasks,
   });
 
   const user = useMemo<UserProfile>(

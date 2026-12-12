@@ -1,29 +1,34 @@
-import { type Dispatch, type SetStateAction, useCallback } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { useCallback } from 'react';
 
 import { toast } from '@/components/ui/toast';
 
 import {
-  createColumnApi,
-  deleteColumnApi,
-  updateColumnApi,
-} from '../api/todo.api';
+  useCreateColumnMutation,
+  useDeleteColumnMutation,
+  useUpdateColumnMutation,
+} from '../api/todo-column-mutations';
+import { todoKeys } from '../api/todo-keys';
 import type { BoardColumnItem, TodoItem } from '../model/types';
 
 interface UseTodoColumnsParams {
+  userId: string | undefined;
   columns: BoardColumnItem[];
-  setColumns: Dispatch<SetStateAction<BoardColumnItem[]>>;
-  setTasks: Dispatch<SetStateAction<TodoItem[]>>;
 }
 
 function createTempColumnId(): string {
   return `temp-col-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
-export function useTodoColumns({
-  columns,
-  setColumns,
-  setTasks,
-}: UseTodoColumnsParams) {
+export function useTodoColumns({ userId, columns }: UseTodoColumnsParams) {
+  const queryClient = useQueryClient();
+  const columnsKey = todoKeys.columns(userId);
+  const tasksKey = todoKeys.tasks(userId);
+
+  const createColumnMutation = useCreateColumnMutation(userId);
+  const updateColumnMutation = useUpdateColumnMutation();
+  const deleteColumnMutation = useDeleteColumnMutation();
+
   const addColumn = useCallback(
     (title: string, accentClass = 'bg-violet-500') => {
       const trimmed = title.trim();
@@ -45,29 +50,19 @@ export function useTodoColumns({
         isDefault: false,
       };
 
-      setColumns((prev) => [...prev, optimistic]);
+      queryClient.setQueryData<BoardColumnItem[]>(columnsKey, (prev = []) => [
+        ...prev,
+        optimistic,
+      ]);
 
-      void createColumnApi({ title: trimmed, accentClass })
-        .then((created) => {
-          setColumns((prev) =>
-            prev.map((col) => (col.id === tempId ? created : col))
-          );
-          setTasks((prev) =>
-            prev.map((task) =>
-              task.status === tempKey ? { ...task, status: created.key } : task
-            )
-          );
-        })
-        .catch((error) => {
-          setColumns((prev) => prev.filter((col) => col.id !== tempId));
-          const message =
-            error instanceof Error
-              ? error.message
-              : 'Unable to create category.';
-          toast.add({ type: 'error', title: message });
-        });
+      createColumnMutation.mutate({
+        tempId,
+        tempKey,
+        title: trimmed,
+        accentClass,
+      });
     },
-    [columns, setColumns, setTasks]
+    [columns, columnsKey, createColumnMutation, queryClient]
   );
 
   const updateColumn = useCallback(
@@ -82,20 +77,14 @@ export function useTodoColumns({
           : {}),
       };
 
-      setColumns((prev) =>
+      queryClient.setQueryData<BoardColumnItem[]>(columnsKey, (prev = []) =>
         prev.map((col) => (col.id === id ? { ...col, ...nextPatch } : col))
       );
 
       if (id.startsWith('temp-')) return;
-      void updateColumnApi(id, nextPatch).catch((error) => {
-        const message =
-          error instanceof Error
-            ? error.message
-            : 'Unable to update category.';
-        toast.add({ type: 'error', title: message });
-      });
+      updateColumnMutation.mutate({ id, patch: nextPatch });
     },
-    [setColumns]
+    [columnsKey, queryClient, updateColumnMutation]
   );
 
   const deleteColumn = useCallback(
@@ -115,8 +104,10 @@ export function useTodoColumns({
         columns.find((col) => col.id !== id && col.key === 'todo') ??
         columns.find((col) => col.id !== id)!;
 
-      setColumns((prev) => prev.filter((col) => col.id !== id));
-      setTasks((prev) =>
+      queryClient.setQueryData<BoardColumnItem[]>(columnsKey, (prev = []) =>
+        prev.filter((col) => col.id !== id)
+      );
+      queryClient.setQueryData<TodoItem[]>(tasksKey, (prev = []) =>
         prev.map((task) =>
           task.status === target.key
             ? {
@@ -129,15 +120,9 @@ export function useTodoColumns({
       );
 
       if (id.startsWith('temp-')) return;
-      void deleteColumnApi(id).catch((error) => {
-        const message =
-          error instanceof Error
-            ? error.message
-            : 'Unable to delete category.';
-        toast.add({ type: 'error', title: message });
-      });
+      deleteColumnMutation.mutate(id);
     },
-    [columns, setColumns, setTasks]
+    [columns, columnsKey, deleteColumnMutation, queryClient, tasksKey]
   );
 
   return { addColumn, updateColumn, deleteColumn };

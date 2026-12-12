@@ -10,8 +10,8 @@ import {
 } from '@/components/ui/field';
 import { toast } from '@/components/ui/toast';
 
+import { useResetPasswordMutation } from '../../api/auth-queries';
 import { resetPasswordSchema } from '../../model/schemas';
-import { resetPassword } from '../../utils/account.util';
 import { FormErrorAlert } from '../shared/FormErrorAlert';
 import { PasswordInput } from '../shared/PasswordInput';
 
@@ -30,6 +30,8 @@ export function ResetPasswordStep({
 }: ResetPasswordStepProps) {
   const [formError, setFormError] = useState<string | null>(null);
 
+  const resetPasswordMutation = useResetPasswordMutation();
+
   const form = useForm({
     defaultValues: {
       newPassword: '',
@@ -39,7 +41,7 @@ export function ResetPasswordStep({
     onSubmit: async ({ value }) => {
       setFormError(null);
       try {
-        await resetPassword({
+        await resetPasswordMutation.mutateAsync({
           email: resetEmail,
           code: resetCode,
           newPassword: value.newPassword,

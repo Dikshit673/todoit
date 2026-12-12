@@ -19,6 +19,7 @@ import {
   FieldLabel,
 } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { toast } from '@/components/ui/toast';
 import { PasswordInput } from '@/features/auth/components/shared/PasswordInput';
@@ -157,8 +158,13 @@ function RouteComponent() {
         </Button>
       </header>
 
-      <div className='min-h-0 flex-1 overflow-y-auto p-4 md:p-6'>
-        <div className='mx-auto flex w-full max-w-2xl flex-col gap-6'>
+      <ScrollArea
+        direction='y'
+        thumb='primary'
+        track='transparent'
+        className='min-h-0 flex-1'
+      >
+        <div className='mx-auto flex w-full max-w-2xl flex-col gap-6 p-4 md:p-6'>
           <Card>
             <CardHeader>
               <div className='flex items-center gap-3'>
@@ -370,7 +376,7 @@ function RouteComponent() {
             </CardContent>
           </Card>
         </div>
-      </div>
+      </ScrollArea>
     </div>
   );
 }

@@ -13,8 +13,8 @@ import {
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
 
+import { useRequestPasswordResetMutation } from '../../api/auth-queries';
 import { requestResetSchema } from '../../model/schemas';
-import { requestPasswordReset } from '../../utils/account.util';
 import { FormErrorAlert } from '../shared/FormErrorAlert';
 
 interface RequestResetStepProps {
@@ -24,13 +24,15 @@ interface RequestResetStepProps {
 export function RequestResetStep({ onCodeSent }: RequestResetStepProps) {
   const [formError, setFormError] = useState<string | null>(null);
 
+  const requestResetMutation = useRequestPasswordResetMutation();
+
   const form = useForm({
     defaultValues: { email: '' },
     validators: { onSubmit: requestResetSchema },
     onSubmit: async ({ value }) => {
       setFormError(null);
       try {
-        const { code } = await requestPasswordReset(value.email);
+        const { code } = await requestResetMutation.mutateAsync(value.email);
         onCodeSent(value.email.trim(), code);
       } catch (error) {
         const message =
