@@ -1,3 +1,5 @@
+import { getStoredAuthToken } from '@/lib/api-client';
+
 import {
   getMeApi,
   loginApi,
@@ -16,14 +18,18 @@ export function getSessionUser(): AuthUser | null {
 }
 
 export async function refreshSessionUser(): Promise<AuthUser | null> {
-  if (!readStoredUser()) return null;
+  if (!readStoredUser() || !getStoredAuthToken()) return null;
   try {
     const user = await getMeApi();
     writeStoredUser(user);
     return user;
-  } catch {
-    clearStoredSession();
-    return null;
+  } catch (error) {
+    // Only 401 clears the token via AUTH_UNAUTHORIZED_EVENT; keep session on network/server errors.
+    if (!getStoredAuthToken()) {
+      clearStoredSession();
+      return null;
+    }
+    throw error;
   }
 }
 
